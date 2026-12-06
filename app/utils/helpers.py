@@ -41,7 +41,7 @@ async def ensure_user(tg_user: Optional[TgUser]) -> tuple[Optional[User], bool]:
                 username=tg_user.username,
                 first_name=tg_user.first_name,
                 last_name=tg_user.last_name,
-                is_premium=bool(tg_user.is_premium),
+                is_premium_bot=bool(tg_user.is_premium),
                 is_blocked=False,
             )
             db.add(user)
@@ -50,7 +50,7 @@ async def ensure_user(tg_user: Optional[TgUser]) -> tuple[Optional[User], bool]:
             user.username = tg_user.username
             user.first_name = tg_user.first_name
             user.last_name = tg_user.last_name
-            user.is_premium = bool(tg_user.is_premium)
+            user.is_premium_bot = bool(tg_user.is_premium)
             user.last_activity = datetime.utcnow()
         
         await db.commit()
@@ -223,13 +223,15 @@ async def send_movie_by_id(bot: Bot, chat_id: int, movie_id: int):
             )
             
             kb = None
+            # Share havolani avvalyangilar uchun to`g`rilash
+            share_url = f"https://t.me/share/url?url=https://t.me/{me.username}?start={movie.id}&movie_title={part.title}"
             if share_enabled:
                 kb = InlineKeyboardMarkup(
                     inline_keyboard=[
                         [
                             InlineKeyboardButton(
                                 text="📋 Ulashish",
-                                url=f"https://t.me/share/url?url=https://t.me/{me.username}?start={movie.id}",
+                                url=share_url,
                             )
                         ]
                     ]
@@ -299,13 +301,15 @@ async def send_part(bot: Bot, chat_id: int, movie_id: int, part_number: int) -> 
         )
         
         kb = None
+        # Share havolini avvalyangilar uchun to`g`rilash
+        share_url = f"https://t.me/share/url?url=https://t.me/{me.username}?start={movie_id}&movie_title={part.title}"
         if share_enabled:
             kb = InlineKeyboardMarkup(
                 inline_keyboard=[
                     [
                         InlineKeyboardButton(
                             text="📋 Ulashish",
-                            url=f"https://t.me/share/url?url=https://t.me/{me.username}?start={movie_id}",
+                            url=share_url,
                         )
                     ]
                 ]

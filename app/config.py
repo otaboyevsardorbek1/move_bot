@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     
     # Telegram
     BOT_TOKEN: str
+    SUPER_ADMIN_ID: int = 1838866117
     OWNER_ID: int = 1838866117
     
     # Database
@@ -46,6 +47,11 @@ class Settings(BaseSettings):
     
     # 🆕 Kunlik mukofot
     DAILY_REWARD_COINS: int = 50
+    
+    # Channels (from .env)
+    PUBLIC_CHANNELS: str = ""
+    SECRET_CHANNELS: str = ""
+    LINK_CHANNELS: str = ""
     
     @property
     def database_url(self) -> str:

@@ -3,7 +3,7 @@ Move Bot — FSM storage (bazada)
 Aiogram FSM holatlarini bazada saqlaydi
 """
 import json
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 from aiogram.fsm.storage.base import BaseStorage, StorageKey, StateType
 from app.database.engine import async_session
 from app.database.models import User, UserState
@@ -22,7 +22,12 @@ class DatabaseStorage(BaseStorage):
     async def set_state(self, key: StorageKey, state: StateType = None) -> None:
         """Holatni o'rnatish"""
         user_id = key.user_id
-        state_value = state.state if hasattr(state, "state") else (state or "")
+        if state is None:
+            state_value = ""
+        elif hasattr(state, "state"):
+            state_value = state.state
+        else:
+            state_value = state
         
         async with async_session() as db:
             await self._ensure_user(db, user_id)
@@ -41,7 +46,7 @@ class DatabaseStorage(BaseStorage):
                 return None
             return item.state
     
-    async def set_data(self, key: StorageKey, data: dict[str, Any]) -> None:
+    async def set_data(self, key: StorageKey, data: Mapping[str, Any]) -> None:
         """Ma'lumotni saqlash"""
         user_id = key.user_id
         payload = json.dumps(data or {}, ensure_ascii=False)

@@ -82,7 +82,7 @@ async def block_id(message: Message, state: FSMContext):
     
     data = await state.get_data()
     action = data.get("action", "block")
-    text = message.text.strip()
+    text = (message.text or "").strip()
     
     # Qidiruv rejimi
     if action == "search":
@@ -134,7 +134,7 @@ async def block_reason(message: Message, state: FSMContext):
     """Sabab kiritish"""
     if not await is_admin(message.from_user.id):
         return
-    reason = None if message.text.strip() in {"-", ""} else message.text.strip()
+    reason = None if (message.text or "").strip() in {"-", ""} else (message.text or "").strip()
     await state.update_data(block_reason=reason)
     await state.set_state(AdminBlock.waiting_duration)
     await message.answer(
@@ -154,7 +154,7 @@ async def block_duration(message: Message, state: FSMContext):
     data = await state.get_data()
     uid = data["block_uid"]
     reason = data.get("block_reason")
-    text = message.text.strip().lower()
+    text = (message.text or "").strip().lower()
     
     until = None
     if text == "perm":

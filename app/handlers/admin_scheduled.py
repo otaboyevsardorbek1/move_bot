@@ -58,7 +58,7 @@ async def sched_time(message: Message, state: FSMContext):
     if not await is_admin(message.from_user.id):
         return
     try:
-        scheduled_at = datetime.strptime(message.text.strip(), "%Y-%m-%d %H:%M")
+        scheduled_at = datetime.strptime((message.text or "").strip(), "%Y-%m-%d %H:%M")
     except ValueError:
         await message.answer("❌ Noto'g'ri format. Namuna: 2026-12-07 10:00")
         return

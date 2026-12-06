@@ -6,7 +6,7 @@ from aiogram import Router, F
 from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
-from aiogram.exceptions import TelegramError
+from aiogram.exceptions import TelegramAPIError
 from sqlalchemy import select
 
 from app.database.engine import async_session
@@ -167,7 +167,7 @@ async def new_movie_finish(message: Message, state: FSMContext):
                 movie = await db.get(Movie, movie_id)
                 movie.channel_message_id = channel_msg_id
                 await db.commit()
-    except TelegramError as e:
+    except TelegramAPIError as e:
         await message.answer(f"⚠️ Kino saqlandi, lekin kanalga e'lon qilinmadi:\n<code>{html.escape(str(e))}</code>")
     
     await state.clear()
@@ -296,7 +296,7 @@ async def part_finish(message: Message, state: FSMContext):
     
     try:
         await post_movie_to_channel(message, movie_id, part_number, title, desc, photo)
-    except TelegramError as e:
+    except TelegramAPIError as e:
         await message.answer(f"⚠️ Qism saqlandi, lekin kanalga e'lon qilinmadi:\n<code>{html.escape(str(e))}</code>")
     
     await state.clear()

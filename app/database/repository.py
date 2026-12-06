@@ -3,7 +3,7 @@ Move Bot — CRUD operatsiyalar
 Barcha database operatsiyalari shu faylda
 """
 from typing import Optional, List, Tuple
-from sqlalchemy import select, delete, func, and_, or_, desc
+from sqlalchemy import select, delete, func, and_, or_, desc, String
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timedelta
 from app.database.models import (

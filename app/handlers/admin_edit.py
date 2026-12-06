@@ -101,7 +101,7 @@ async def edit_field_text(message: Message, state: FSMContext):
     data = await state.get_data()
     movie_id = data["edit_movie_id"]
     field = data["edit_field"]
-    value = message.text.strip()
+    value = (message.text or "").strip()
     
     if field == "year":
         if not value.isdigit():
@@ -142,7 +142,7 @@ async def edit_field_photo(message: Message, state: FSMContext):
     data = await state.get_data()
     if data["edit_field"] != "poster":
         return
-    photo = message.photo[-1].file_id
+    photo = message.photo[-1].file_id if message.photo else ""
     
     async with async_session() as db:
         await repo.update_movie(db, data["edit_movie_id"], poster_file_id=photo)

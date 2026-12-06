@@ -49,7 +49,7 @@ async def rate_score(call: CallbackQuery, state: FSMContext):
 async def rate_comment(message: Message, state: FSMContext):
     """Izohni qabul qilish va saqlash"""
     data = await state.get_data()
-    comment = None if message.text.strip() == "—" else message.text.strip()
+    comment = None if (message.text or "").strip() == "—" else (message.text or "").strip()
     
     async with async_session() as db:
         await repo.set_rating(

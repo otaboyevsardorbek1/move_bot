@@ -154,7 +154,7 @@ async def add_admin_finish(message: Message, state: FSMContext):
         await message.answer("❌ Faqat foydalanuvchi ID raqamini yuboring.")
         return
     
-    uid = int(message.text.strip())
+    uid = int((message.text or "").strip())
     async with async_session() as db:
         user = await db.get(User, uid)
         if not user:
@@ -208,7 +208,7 @@ async def remove_admin_finish(message: Message, state: FSMContext):
         await message.answer("❌ Faqat ID raqam yuboring.")
         return
     
-    uid = int(message.text.strip())
+    uid = int((message.text or "").strip())
     async with async_session() as db:
         admin = (
             await db.execute(select(Admin).where(Admin.user_id == uid))

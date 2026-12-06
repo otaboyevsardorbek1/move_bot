@@ -188,7 +188,7 @@ async def user_message_id(message: Message, state: FSMContext):
     if not message.text or not message.text.strip().isdigit():
         await message.answer("❌ Faqat raqamli ID kiriting.")
         return
-    await state.update_data(target_id=int(message.text.strip()))
+    await state.update_data(target_id=int((message.text or "").strip()))
     await state.set_state(AdminState.user_message)
     await message.answer("📝 <b>Yuboriladigan xabarni kiriting:</b>")
 

@@ -33,7 +33,7 @@ async def search_query(message: Message, state: FSMContext):
     """Qidiruv so'rovini bajarish"""
     if not await is_admin(message.from_user.id):
         return
-    query = message.text.strip()
+    query = (message.text or "").strip()
     async with async_session() as db:
         movies = await repo.search_movies(db, query, limit=10)
     

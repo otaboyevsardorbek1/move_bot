@@ -6,6 +6,7 @@ from aiogram import Router, F
 from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
+from aiogram.exceptions import TelegramBadRequest
 
 from app.database.engine import async_session
 from app.database import repository as repo
@@ -35,7 +36,10 @@ async def ads_menu(call: CallbackQuery):
     rows.append([InlineKeyboardButton(text="➕ Yangi reklama", callback_data="ad_add")])
     rows.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="bosh")])
     
-    await call.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+    try:
+        await call.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+    except TelegramBadRequest:
+        pass  # Message content is the same, no need to edit
     await call.answer()
 
 

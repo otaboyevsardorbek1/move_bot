@@ -76,7 +76,7 @@ async def genre_save(message: Message, state: FSMContext):
     """Janrni saqlash"""
     async with async_session() as db:
         user = await repo.get_user(db, message.from_user.id)
-        user.notify_genre = message.text.strip().lower()
+        user.notify_genre = (message.text or "").strip().lower()
         await db.commit()
     
     await state.clear()

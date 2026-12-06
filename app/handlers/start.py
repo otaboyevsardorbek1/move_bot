@@ -40,9 +40,8 @@ async def send_welcome(message: Message):
     if await is_admin(message.from_user.id):
         rows.append([InlineKeyboardButton(text="🗄 Boshqaruv paneli", callback_data="boshqar")])
     
-    await message.answer_photo(
-        photo=settings.LOGO_URL,
-        caption=(
+    await message.answer(
+        text=(
             f"😊 Assalomu alaykum, {mention(message.from_user)}!\n\n"
             f"<blockquote>Agar foydalanishda qiyinchilik bo'lsa yoki administrator bilan "
             f"aloqaga chiqmoqchi bo'lsangiz — /help buyrug'ini yuboring.</blockquote>\n"
@@ -68,15 +67,22 @@ async def start_handler(message: Message, command: CommandObject, state: FSMCont
 @router.message(Command("help"))
 async def help_handler(message: Message):
     """ /help handler """
-    await message.answer_photo(
-        photo=settings.LOGO_URL,
-        caption=(
-            "<blockquote>💻 <b>Savol va takliflaringiz bo'lsa, pastdagi manzilga murojaat qiling!</b>\n\n"
-            "❗ <b>Botga faqat kino kodini kiriting!</b></blockquote>"
+    await message.answer(
+        text=(
+            "<b>📖 Yordam</b>\n\n"
+            "/help — Yordam ma'lumotlari\n"
+            "/dev — Dasturchi va texnologiya ma'lumotlari\n"
+            "/panel — Admin paneli (faqat adminlar)\n\n"
+            "🔧 Bot funktsiyalari:\n"
+            "• Kino qidirish va ko'rish\n"
+            "• Kino yuklash va boshqarish\n"
+            "• statistika va tarix\n\n"
+            "📞 Texnik yordam: @HD_KINO_SUPPORT"
         ),
         reply_markup=InlineKeyboardMarkup(
             inline_keyboard=[
-                [InlineKeyboardButton(text="☎️ Qo'llab-quvvatlash", url=settings.SUPPORT_URL)]
+                [InlineKeyboardButton(text="🔙 Orqaga", callback_data="user_menu")],
+                [InlineKeyboardButton(text="📊 Statistika", callback_data="stats")]
             ]
         ),
     )
@@ -147,7 +153,7 @@ async def get_part_callback(call: CallbackQuery):
 @router.message(StateFilter(None), F.text.regexp(r"^\d+$"))
 async def search_movie_by_code(message: Message):
     """Raqamli kino kodi bo'yicha qidirish"""
-    await send_movie_by_id(message.bot, message.chat.id, int(message.text.strip()))
+    await send_movie_by_id(message.bot, message.chat.id, int((message.text or "").strip()))
 
 # ============ USER MENU (to'liq) ============
 
@@ -177,6 +183,36 @@ async def user_menu(call: CallbackQuery):
                 InlineKeyboardButton(text="🧠 Viktorina", callback_data="start_quiz"),
                 InlineKeyboardButton(text="🎁 Kunlik mukofot", callback_data="daily_reward"),
             ],
+            [
+                InlineKeyboardButton(text="❓ Texnik yordam", callback_data="tech_help"),
+            ],
         ])
     )
     await call.answer()
+
+@router.message(Command("dev"))
+async def dev_handler(message: Message):
+    """ /dev handler — Dasturchi va savollar"""
+    await message.answer(
+        text=(
+            "<b>👨‍💻 Dasturchi</b>\n\n"
+            "Move Bot ilova tasavvuru va rivojlantirishi:\n"
+            "@otaboyev_sardorbek\n\n"
+            "✨ Bot texnologiyalari:\n"
+            "• Aiogram 3.x framework\n"
+            "• SQLAlchemy ORM\n"
+            "• Async SQLite/PostgreSQL ma'lumotlar bazasi\n\n"
+            "📡 Kontaktlar:\n"
+            "• GitHub: @otaboyev\n"
+            "• Telegram: @HD_KINO_UZB_BOT\n\n"
+            "🔧 Bot ID: 8941569815\n"
+            "👑 Owner ID: 1838866117"
+        ),
+        reply_markup=InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="🔙 Orqaga", callback_data="user_menu")],
+            ]
+        ),
+    )
+
+

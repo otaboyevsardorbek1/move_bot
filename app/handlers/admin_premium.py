@@ -25,7 +25,7 @@ async def premium_menu(call: CallbackQuery):
     
     text = f"<b>💎 Premium foydalanuvchilar:</b> {len(users)} ta\n\n"
     for u in users[:10]:
-        text += f"• <code>{u.id}</code> — {u.first_name or 'user'} (gacha: {u.premium_until.strftime('%d.%m.%Y')})\n"
+        text += f"• <code>{u.id}</code> — {u.first_name or 'user'} (gacha: {u.premium_until.strftime('%d.%m.%Y') if u.premium_until else 'lanjutg'})\n"
     
     await call.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="➕ Premium berish", callback_data="prem_add")],
@@ -49,10 +49,10 @@ async def prem_id(message: Message, state: FSMContext):
     """ID kiritish"""
     if not await is_admin(message.from_user.id):
         return
-    if not message.text.strip().isdigit():
+    if not (message.text or "").strip().isdigit():
         await message.answer("❌ Faqat raqam.")
         return
-    await state.update_data(prem_uid=int(message.text.strip()))
+    await state.update_data(prem_uid=int((message.text or "").strip()))
     await state.set_state(AdminPremium.waiting_days)
     await message.answer("📅 Necha kun premium berilsin?")
 
@@ -62,11 +62,11 @@ async def prem_days(message: Message, state: FSMContext):
     """Kunlar kiritish va premium berish"""
     if not await is_admin(message.from_user.id):
         return
-    if not message.text.strip().isdigit():
+    if not (message.text or "").strip().isdigit():
         await message.answer("❌ Faqat raqam.")
         return
     data = await state.get_data()
-    days = int(message.text.strip())
+    days = int((message.text or "").strip())
     
     async with async_session() as db:
         ok = await repo.set_premium(db, data["prem_uid"], days)

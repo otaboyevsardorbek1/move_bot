@@ -54,7 +54,7 @@ async def check_2fa_password(message: Message, state: FSMContext):
         await message.answer("✅ <b>2FA o'chirilgan.</b>")
         return
     
-    if message.text.strip() == settings.ADMIN_2FA_PASSWORD:
+    if (message.text or "").strip() == settings.ADMIN_2FA_PASSWORD:
         await mark_verified(message.from_user.id)
         await state.clear()
         await message.answer(

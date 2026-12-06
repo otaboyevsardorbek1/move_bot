@@ -36,7 +36,7 @@ async def search_start(call: CallbackQuery, state: FSMContext):
 @router.message(StateFilter(UserSearch.waiting_query))
 async def search_query(message: Message, state: FSMContext):
     """Qidiruv so'rovini bajarish"""
-    query = message.text.strip()
+    query = (message.text or "").strip()
     async with async_session() as db:
         movies = await repo.search_movies(db, query, limit=10)
     
