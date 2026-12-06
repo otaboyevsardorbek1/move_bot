@@ -261,7 +261,7 @@ python set_webhook.py</pre>
 
 <pre style="background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 8px; overflow-x: auto;">
 # 1. Loyihani klonlash va papkaga kirish
-git clone &lt;repository_url&gt;
+git clone [&lt;repository_url&gt;](https://github.com/otaboyevsardorbek1/move_bot.git)
 cd move_bot
 
 # 2. .env faylini yaratish va sozlash
