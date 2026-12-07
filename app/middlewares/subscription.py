@@ -57,7 +57,8 @@ class SubscriptionMiddleware(BaseMiddleware):
                         ]
                     ) if tg_user.id else None,
                 )
-            except Exception:
+            except Exception as e:
+                # Subscription oqibatlari - xabarga javob bermaslik
                 pass
         
         # Admin bo'lsa — to'g'ridan-to'g'ri o'tkazish

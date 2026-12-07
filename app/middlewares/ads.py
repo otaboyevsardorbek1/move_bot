@@ -62,6 +62,7 @@ class AdsMiddleware(BaseMiddleware):
                     reply_markup=kb,
                 )
         except Exception:
+            # Reklama xatosi - boshqa xabarlarni to'xtatmaslik uchun
             pass
         
         return result

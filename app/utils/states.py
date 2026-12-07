@@ -110,4 +110,6 @@ class Admin2FAState(StatesGroup):
 class ImportState(StatesGroup):
     """Import"""
     waiting_file = State()
+    waiting_channel = State()
+    waiting_messages = State()
 

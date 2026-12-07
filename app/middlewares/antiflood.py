@@ -65,7 +65,8 @@ class AntiFloodMiddleware(BaseMiddleware):
                         "⚠️ <b>Spam taqiqlangan!</b>\n"
                         "<i>Iltimos, sekinroq yuboring.</i>"
                     )
-                except Exception:
+                except Exception as e:
+                    # Log silently - user may have blocked the bot
                     pass
                 return  # Handler chaqirilmaydi
         

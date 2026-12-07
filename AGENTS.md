@@ -1,96 +1,120 @@
 # AGENTS.md — Move Bot
 
-## Quickstart
+> Compact instruction file for future OpenCode sessions. Every line answers: "Would an agent likely miss this without help?" If not, it's left out.
 
-- **Run Python bot**: `python -m app.main` — polling mode (webhook deleted auto)
-- **Set webhook**: `python set_webhook.py` — config via `.env` WEBHOOK_URL
-- **Required env**: `BOT_TOKEN` in `.env` — token from @BotFather
-- **Super admin ID**: `1838866117` — only this user runs admin commands
+## Table of Contents
+- [Quick Start](#quick-start)
+- [Critical Warnings](#critical-warnings)
+- [Development Commands](#development-commands)
+- [Architecture Notes](#architecture-notes)
+- [Database](#database)
+- [Middleware & Router Order](#middleware--router-order)
+- [Env & Config](#env--config)
+- [Testing & Dev Flow](#testing--dev-flow)
+- [Important Gotchas](#important-gotchas)
 
-## Environment
+---
 
-- Copy `.env.example` to `.env` and fill values. `.env` is gitignored.
-- Key vars: `BOT_TOKEN`, `WEBHOOK_SECRET`, `SUPER_ADMIN_ID`, `TIMEZONE=Asia/Tashkent`
-- `DB_TYPE` defaults to `"sqlite"` — file-based, not PostgreSQL (despite `move_bot.sql`)
-- `DB_SQLITE_PATH` defaults to `"bot.db"` — path relative to script cwd
+## Quick Start
+```bash
+# 1. Clone + enter
+git clone <url> && cd move_bot
 
-## File-based storage (tizim/)
+# 2. Create venv + install deps
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
 
-- `tizim/` — runtime data dir, created at startup with `mkdir("tizim", 0777, true)`
-- Must be writable — if permissions wrong, bot silently fails
-- `azo.dat` — list of user IDs who interacted
-- `channel.txt` — public channel username (e.g. `@axmedovs_01`)
-- `channel2.txt` — secret channels in `@-100ID / link` pairs
-- `channel3.txt` — ordinary URL links
-- `kino_ch.txt` — current movie channel
-- `step/$cid.step` — per-user step state for multi-step flows
-- `users/` — per-user text files (e.g. `users/$id.txt`)
-- `block` — blocked user IDs, one per line
-- **Never assume SQL database is involved.** PHP bot uses files; Python uses SQLite.
+# 3. Copy .env and fill secrets
+cp .env.example .env  # then edit BOT_TOKEN, OWNER_ID, etc.
 
-## Common flows
-
-- **Onboard a user**: bot checks required channels, then sends start flow
-- **Admin panel**: text `"🗄 Boshqaruv paneli"` or `"/panel"` — only if user is admin
-- **Add admin**: user sends ID → step "add-admin" → verify user exists in `azo.dat` → append to `tizim/admins.txt`
-- **Add channel (public)**: send `@username` → verify bot is channel admin → write to `channel.txt`
-- **Add channel (secret)**: send `https://t.me/+ZEcQiRY_pRphZTdi...-100...` → write to `tizim/$kanalid.txt` and `channel2.txt`
-- **Watch a movie**: user sends numeric ID → bot checks `kino/$id/` is directory, then serves parts
-- **Video sharing**: toggle via `set_bool_setting("video_share", true/false)` or check `tizim/video_share.txt`
-- **2FA**: enabled via `ADMIN_2FA_PASSWORD` in `.env`; step "add-admin" checks verification
-
-## Gotchas & pitfalls
-
-- **`tizim/` must be writable** — bot `mkdir("tizim", 0777, true)` on startup; wrong perms = silent fail
-- **No database migrations** — `move_bot.sql` is reference only; schema changes require manual file edits
-- **Rate limiting** — bot handles 429 retries with `sleep(min(5, max(1, $wait)))`; avoid rapid API calls
-- **`$admin` array** loaded from `tizim/admins.txt` at script top; changes require script restart
-- **Hardcoded superadmin** `$Axmedovs = "1838866117"` — some checks use this, some use `.env` `SUPER_ADMIN_ID`
-- **Step system** uses `file_get_contents("step/$cid.step")` — state persists per user across requests; clear step files when done
-- **Callback data parsing** uses `explode("|", $data)` — e.g. `get_part|$kino_id|$part_num`
-- **Middleware order matters** — AntiFlood first, then Subscription, then AdminLog, then Ads, then AntiFlood
-- **2FA check order** — `admin_2fa.router` included before other admin routers in `main.py`
-- **`.env` case sensitivity** — `config.py` has `case_sensitive: True`; env var names must match exactly
-- **SQLite thread safety** — `DB_TYPE=sqli` requires `check_same_thread: False` in engine config
-
-## Code quality lessons (from Pylance errors)
-
-These errors appear in `fixed.txt` and indicate real type-safety issues to watch:
-
-- **`reportAttributeAccessIssue`** — verify attribute exists before access; use `hasattr` or type guards
-- **`reportOptionalMemberAccess`** — check for `None` before accessing members; `Optional[str]` may be `None` at runtime
-- **`reportIncompatibleMethodOverride`** — override method signatures must be compatible with base class; parameter types must match
-- **`reportArgumentType`** — function argument types must match declaration; `str | None` not assignable to `str` without null check
-
-## Testing / verification
-
-- No unit tests in repo. Manual verification done by talking to the bot on Telegram.
-- **Webhook mode**: set `WEBHOOK_URL` in `.env` and ensure domain matches SSL cert.
-- **Polling mode**: keep webhook deleted: `curl "https://api.telegram.org/bot<TOKEN>/deleteWebhook?drop_pending_updates=true"`
-- **Restart bot** after `.env` or `tizim/` changes — in-memory state (admins, settings) not auto-reloaded
-
-## Directory structure (key bits)
-
+# 4. Init DB + run
+python -m app.main   # polling mode
+# or: python run_polling.py   # local polling with logging
+# or: python set_webhook.py   # webhook setup (cPanel)
 ```
-move_bot/
-├── .env                    # Token, DB, sozlamalar — gitignored
-├── .gitignore
-├── move_bot.php            # 1700-line PHP bot entrypoint (legacy)
-├── move_bot.sql            # PostgreSQL schema — documented but NOT used
-├── requirements.txt        # aiogram==3.13.1, SQLAlchemy[asyncio], etc.
-├── set_webhook.py          # cPanel webhook entrypoint
-├── passenger_wsgi.py       # cPanel entrypoint
-├── app/                    # Python bot source
-│   ├── config.py           # Pydantic-settings .env loader
-│   ├── main.py             # Entry point — polling or webhook
-│   ├── database/           # SQLAlchemy models + engine
-│   │   ├── models.py       # 20+ DB models (User, Movie, Channel, etc.)
-│   │   ├── engine.py       # Async engine + init_db()
-│   │   └── fsm_storage.py# DB-backed FSM storage
-│   ├── handlers/           # 30+ handler routers
-│   ├── middlewares/        # Subscription, ads, antiflood, logging
-│   └── utils/              # helpers.py, keyboards.py, states.py
-└── tizim/                  # runtime data dir (created at runtime)
-    ├── admins.txt
-    ├── video_share.txt
-    └── ...
+
+## Critical Warnings
+- **.env never commits**: `.env` is in `.gitignore`. Never add it to git. The BOT_TOKEN in the current `.env` (8941569815:AAE2...) must be revoked via `@BotFather /revoke` and replaced immediately.
+- **Webhook HTTPS required**: cPanel production webhook requires a valid SSL certificate (HTTPS domain). Polling mode (`app.main` or `run_polling.py`) does not require HTTPS.
+- **Token exposure**: If the old PHP token (`8941569815:AAE2...`) is still active, rotate it before anything else.
+
+## Development Commands
+| Goal | Command |
+|---|---|
+| Init DB (create all tables) | `python -m app.main` (calls `init_db()`) |
+| Polling mode (local/dev) | `python -m app.main` or `python run_polling.py` |
+| Webhook mode (cPanel/prod) | `python set_webhook.py` |
+| Rotate/verify DB | `python -c "from app.database.engine import init_db, close_db; import asyncio; asyncio.run(init_db())"` |
+| Check 2FA status | `python -c "from app.config import settings; print(settings.is_2fa_enabled)"` |
+
+## Architecture Notes
+- **Monorepo style**: Root holds `.env`, `requirements.txt`, `README.md`, `bot.db`. The Python package is under `app/`.
+- **Entry points**:
+  - `app/main.py` — minimal polling (used by `python -m app.main`)
+  - `run_polling.py` — full-featured local dev with logging
+  - `set_webhook.py` — webhook registration (cPanel)
+  - `passenger_wsgi.py` — cPanel Webhook entry point
+- **SOLID + modular**: 25+ handler files, 5 middlewares, SQLAlchemy ORM with async support.
+- **Router inclusion order matters** (see below). Getting this wrong causes handlers to not register or numeric codes to be misrouted.
+
+## Database
+- **Default**: SQLite (`bot.db`), configured via `.env` `DB_TYPE=sqlite`.
+- **PostgreSQL**: Supported set via `DB_TYPE=postgresql` and related DB_URL vars.
+- **Init**: `init_db()` creates all tables via `Base.metadata.create_all`. Run once after setup.
+- **FSM storage**: States + data stored in `user_states` table (not aiogram MemoryStorage). See `app/database/fsm_storage.py`.
+- **Alembic** migration scripts exist elsewhere; `move_bot.sql` has the raw schema.
+- **Common ops** (via `app/database/repository.py`):
+  - `upsert_user(db, uid)` — create or update user
+  - `block_user(db, uid)` / `unblock_user(db, uid)`
+  - `search_movies(db, query)` / `get_movies_by_genre(db, genre)`
+  - `set_rating(db, uid, mid, score)` / `get_movie_rating(db, mid)`
+  - `add_favorite(db, uid, mid)` / `remove_favorite(db, uid, mid)`
+  - `get_trending_movies(db, days=7, limit=10)`
+
+## Middleware & Router Order
+**Middleware order (in `run_polling.py` and `app/main.py`)**:
+1. `AntiFloodMiddleware` — must be first (spam protection)
+2. `SubscriptionMiddleware` — mandatory channel check
+3. `AdminLogMiddleware` — logs admin actions
+4. `AdsMiddleware` — shows ads every N messages
+
+**Router inclusion order (in `main.py` and `run_polling.py`)**:
+1. `admin_2fa.router` — must be first among routers (2FA gate before other admins)
+2. `admin.router`, `channels.router`, `movies.router`, `stats.router`, `broadcast.router`
+3. Admin extensions: `admin_search`, `admin_edit`, `admin_block`, `admin_export`, `admin_top`, `admin_log`, `admin_scheduled`, `admin_referral`, `admin_ads`, `admin_premium`, `admin_stats_chart`, `admin_import`
+4. User extensions: `user_search`, `user_favorites`, `user_history`, `user_rating`, `user_notifications`, `user_profile`, `user_trending`, `user_quiz`, `user_daily`
+5. `user_inline.router` — inline mode
+6. `start.router` — **must be last** — catches all numeric `/start {movie_id}` args; placed after all other routers so they take priority
+
+If `/start {movie_id}` always goes to the wrong handler, check: `start.router` is likely too early.
+
+## Env & Config
+- **`.env`** is the single source of truth for all runtime config. Loaded by `app/config.py` (Pydantic `BaseSettings`).
+- **Key env vars** (from `.env` and `app/config.py`):
+  - `BOT_TOKEN` — required, Telegram bot token
+  - `OWNER_ID` / `SUPER_ADMIN_ID` — `1838866117`, admin guard
+  - `DB_TYPE` — `"sqlite"` or `"postgresql"` (default: `"sqlite"`)
+  - `DB_SQLITE_PATH` — path for SQLite file (default: `"bot.db"`)
+  - `WEBHOOK_URL` — required for webhook mode, must be HTTPS URL
+  - `WEBHOOK_SECRET` — secret token for webhook updates
+  - `TIMEZONE` — `"Asia/Tashkent"` default
+  - `ADS_EVERY_N_MESSAGES` — `10` default
+  - `ANTIFLOOD_LIMIT` / `ANTIFLOOD_WINDOW` — flood protection
+  - `DAILY_REWARD_COINS` — `50` default
+  - `ADMIN_2FA_PASSWORD` — optional, enables 2FA admin gate
+- **Never edit `app/config.py` defaults by hand** to change config — edit `.env` instead. The `model_config` in `config.py` points to `.env`.
+
+## Testing & Dev Flow
+- **No test suite** exists in the repo currently. If adding tests, the `DatabaseStorage` FSM and middlewares are the most complex units.
+- **Database fixtures**: `bot.db` is the SQLite file. It persists across runs. Delete or reset if state gets stale.
+- **Services required**: None (all-local: SQLite, no external services for dev polling).
+- **Expensive/flaky**: None identified. The bot makes Telegram API calls, which are external but not under repo control.
+
+## Important Gotchas
+- **`start.router` placement**: Must be the last router included. It uses `F.text.regexp(r"^\d+$")` to catch numeric messages — if placed earlier, it will intercept messages meant for other handlers.
+- **Anti-flood admin bypass**: `AntiFloodMiddleware.__call__` checks `is_admin(event.from_user.id)` first and skips flood logic for admins. Non-admins are tracked per `user_id`.
+- **SubscriptionMiddleware and non-private chats**: Returns early for group/supergroup chats (`event.chat.type != "private"`), allowing bot commands in groups without channel check.
+- **`DatabaseStorage` one session per op**: Each middleware/method opens its own `async_session()`. Do not share a single session across multiple operations expecting it to work — each function creates its own.
+- **`check_premium` uses `event.from_user.id % every_n`**: Ads middleware checks user id modulo `every_n`. Changing `ADS_EVERY_N_MESSAGES` changes ad frequency.
+- **2FA gate**: If `ADMIN_2FA_PASSWORD` is set in `.env`, every admin panel access requires entering the password via a stateful flow. Disable by setting to empty/None in `.env`.
+- **`bot.db` is the SQLite file**: It grows over time with users, movies, favorites, history, etc. Back it up if needed.

@@ -38,6 +38,7 @@ class AdminLogMiddleware(BaseMiddleware):
                             db, user_id, "callback",
                             target=None, details=event.data[:200] if event.data else ""
                         )
-        except Exception:
+        except Exception as e:
+            # Admin log xatosi - o`ziga xos logging kerak
             pass
         return result

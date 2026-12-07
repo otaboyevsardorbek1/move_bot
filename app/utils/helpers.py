@@ -9,7 +9,8 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, User as Tg
 from sqlalchemy import select
 from app.config import settings
 from app.database.engine import async_session
-from app.database.models import User, Admin, Setting, Channel, ChannelMember, Movie, MoviePart
+from app.database.models import User, Admin, Setting, Channel, ChannelMember
+from app.database.crud.movies import Movie, MoviePart
 
 
 def clean_username(value: str) -> str:

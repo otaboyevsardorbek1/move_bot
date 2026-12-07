@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  move-bot:
+    build: .
+    container_name: move_bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./bot.db:/app/bot.db:rw
+      - ./logs:/app/logs:rw
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHONUNBUFFERED=1
