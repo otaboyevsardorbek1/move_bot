@@ -43,10 +43,10 @@ class Settings(BaseSettings):
     ANTIFLOOD_WINDOW: int = 5
     
     # 🆕 Reklama
-    ADS_EVERY_N_MESSAGES: int = 10
+    ADS_EVERY_N_MESSAGES: int = 5
     
     # 🆕 Kunlik mukofot
-    DAILY_REWARD_COINS: int = 50
+    DAILY_REWARD_COINS: int = 10
     
     # Channels (from .env)
     PUBLIC_CHANNELS: str = ""
