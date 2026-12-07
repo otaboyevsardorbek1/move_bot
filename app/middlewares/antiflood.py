@@ -48,10 +48,8 @@ class AntiFloodMiddleware(BaseMiddleware):
             last_reset_ts = record.last_reset.timestamp() if record.last_reset else 0
             if now - last_reset_ts > self.window:
                 record.message_count = 1
-                record.last_reset = record.last_reset  # SQLAlchemy uchun
-                # last_reset ni yangilash
-                from datetime import datetime
-                record.last_reset = datetime.utcnow()
+                from datetime import datetime, timezone
+                record.last_reset = datetime.now(timezone.utc)
                 await db.commit()
                 return await handler(event, data)
             

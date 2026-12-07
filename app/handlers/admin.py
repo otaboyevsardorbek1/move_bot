@@ -490,8 +490,9 @@ async def import_btn(message: Message):
     if not await is_admin(message.from_user.id):
         return
     await message.answer(
-        "📥",
+        "📥 <b>Import turini tanlang:</b>",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="📥 JSON import", callback_data="admin_import")]
+            [InlineKeyboardButton(text="📥 JSON import", callback_data="admin_import")],
+            [InlineKeyboardButton(text="📢 Kanal import", callback_data="import_from_channel")],
         ])
     )

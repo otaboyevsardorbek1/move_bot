@@ -74,7 +74,10 @@ async def sched_content(message: Message, state: FSMContext):
     if not await is_admin(message.from_user.id):
         return
     data = await state.get_data()
-    scheduled_at = datetime.fromisoformat(data["scheduled_at"])
+    scheduled_at = data["scheduled_at"]
+    # scheduled_at might be str or datetime - ensure it's datetime
+    if isinstance(scheduled_at, str):
+        scheduled_at = datetime.fromisoformat(scheduled_at)
     
     content = {
         "type": "text",

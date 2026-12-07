@@ -198,15 +198,10 @@ async def dev_handler(message: Message):
             "<b>👨‍💻 Dasturchi</b>\n\n"
             "Move Bot ilova tasavvuru va rivojlantirishi:\n"
             "@otaboyev_sardorbek\n\n"
-            "✨ Bot texnologiyalari:\n"
-            "• Aiogram 3.x framework\n"
-            "• SQLAlchemy ORM\n"
-            "• Async SQLite/PostgreSQL ma'lumotlar bazasi\n\n"
             "📡 Kontaktlar:\n"
-            "• GitHub: @otaboyev\n"
+            "• GitHub:https://github.com/otaboyevsardorbek1\n"
+            "• Website: https://otaboyev-sardorbek.uz/\n"
             "• Telegram: @HD_KINO_UZB_BOT\n\n"
-            "🔧 Bot ID: 8941569815\n"
-            "👑 Owner ID: 1838866117"
         ),
         reply_markup=InlineKeyboardMarkup(
             inline_keyboard=[

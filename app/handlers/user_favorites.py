@@ -12,6 +12,13 @@ from app.utils.helpers import send_movie_by_id
 router = Router()
 
 
+async def _get_user_watched_movie_ids(user_id: int, limit: int = 20) -> set[int]:
+    """Foydalanuvchi tarixi ko'rgan kinolar ID-setini olish"""
+    async with async_session() as db:
+        history = await repo.get_user_history(db, user_id, limit=limit)
+    return {h.movie_id for h in history}
+
+
 @router.callback_query(F.data.startswith("fav_add|"))
 async def fav_add(call: CallbackQuery):
     """Sevimlilarga qo'shish"""
@@ -27,7 +34,6 @@ async def fav_remove(call: CallbackQuery):
     movie_id = int(call.data.split("|")[1])
     async with async_session() as db:
         await repo.remove_favorite(db, call.from_user.id, movie_id)
-    await call.answer("❌ Olib tashlandi")
     # Menyuni yangilash
     await my_favorites(call)
 
@@ -37,6 +43,9 @@ async def my_favorites(call: CallbackQuery):
     """Sevimlilar ro'yxatini ko'rish"""
     async with async_session() as db:
         favs = await repo.get_user_favorites(db, call.from_user.id)
+    
+    # Foydalanuvchi tarixini olish
+    watched_ids = await _get_user_watched_movie_ids(call.from_user.id, limit=20)
     
     if not favs:
         await call.message.edit_text(
@@ -53,8 +62,11 @@ async def my_favorites(call: CallbackQuery):
         async with async_session() as db:
             movie = await repo.get_movie(db, fav.movie_id)
         if movie:
+            # Agar foydalanuvchi bu kinoni tarixidan o'qgan bo'lsa 🔥 belgisi qo'shamiz
+            is_watched = fav.movie_id in watched_ids
+            title_text = f"🔥 {movie.title[:25]}" if is_watched else f"🎬 {movie.title[:25]}"
             rows.append([
-                InlineKeyboardButton(text=f"🎬 {movie.title[:30]}", callback_data=f"get_movie|{movie.id}"),
+                InlineKeyboardButton(text=title_text, callback_data=f"get_movie|{movie.id}"),
                 InlineKeyboardButton(text="❌", callback_data=f"fav_remove|{movie.id}"),
             ])
     rows.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="user_menu")])

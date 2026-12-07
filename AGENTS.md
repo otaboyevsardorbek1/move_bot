@@ -2,19 +2,6 @@
 
 > Compact instruction file for future OpenCode sessions. Every line answers: "Would an agent likely miss this without help?" If not, it's left out.
 
-## Table of Contents
-- [Quick Start](#quick-start)
-- [Critical Warnings](#critical-warnings)
-- [Development Commands](#development-commands)
-- [Architecture Notes](#architecture-notes)
-- [Database](#database)
-- [Middleware & Router Order](#middleware--router-order)
-- [Env & Config](#env--config)
-- [Testing & Dev Flow](#testing--dev-flow)
-- [Important Gotchas](#important-gotchas)
-
----
-
 ## Quick Start
 ```bash
 # 1. Clone + enter
@@ -27,16 +14,22 @@ pip install -r requirements.txt
 # 3. Copy .env and fill secrets
 cp .env.example .env  # then edit BOT_TOKEN, OWNER_ID, etc.
 
-# 4. Init DB + run
+# 4. Fix .env (critical): remove any '**' characters that break python-dotenv
+#    The .env file must NOT contain '**' on any line — it causes:
+#    "python-dotenv could not parse statement starting at line 26"
+
+# 5. Init DB + run
 python -m app.main   # polling mode
 # or: python run_polling.py   # local polling with logging
 # or: python set_webhook.py   # webhook setup (cPanel)
 ```
 
 ## Critical Warnings
-- **.env never commits**: `.env` is in `.gitignore`. Never add it to git. The BOT_TOKEN in the current `.env` (8941569815:AAE2...) must be revoked via `@BotFather /revoke` and replaced immediately.
+- **.env never commits**: `.env` is in `.gitignore`. Never add it to git. The BOT_TOKEN in `.env` must be revoked via `@BotFather /revoke` and replaced immediately if exposed.
 - **Webhook HTTPS required**: cPanel production webhook requires a valid SSL certificate (HTTPS domain). Polling mode (`app.main` or `run_polling.py`) does not require HTTPS.
 - **Token exposure**: If the old PHP token (`8941569815:AAE2...`) is still active, rotate it before anything else.
+- **`.env `**` parse bug**: Remove any `**` characters from `.env` — they break python-dotenv with error: `python-dotenv could not parse statement starting at line 26`.
+- **Anti-flood datetime fix**: The `AntiFloodMiddleware` had a bug where `record.last_reset = record.last_reset` (no-op) and `datetime.utcnow()` handling caused `TypeError: fromisoformat: argument must be str`. This was fixed by properly resetting the timestamp.
 
 ## Development Commands
 | Goal | Command |
@@ -55,7 +48,7 @@ python -m app.main   # polling mode
   - `set_webhook.py` — webhook registration (cPanel)
   - `passenger_wsgi.py` — cPanel Webhook entry point
 - **SOLID + modular**: 25+ handler files, 5 middlewares, SQLAlchemy ORM with async support.
-- **Router inclusion order matters** (see below). Getting this wrong causes handlers to not register or numeric codes to be misrouted.
+- **Router inclusion order matters**. Getting this wrong causes handlers to not register or numeric codes to be misrouted.
 
 ## Database
 - **Default**: SQLite (`bot.db`), configured via `.env` `DB_TYPE=sqlite`.
@@ -118,3 +111,4 @@ If `/start {movie_id}` always goes to the wrong handler, check: `start.router` i
 - **`check_premium` uses `event.from_user.id % every_n`**: Ads middleware checks user id modulo `every_n`. Changing `ADS_EVERY_N_MESSAGES` changes ad frequency.
 - **2FA gate**: If `ADMIN_2FA_PASSWORD` is set in `.env`, every admin panel access requires entering the password via a stateful flow. Disable by setting to empty/None in `.env`.
 - **`bot.db` is the SQLite file**: It grows over time with users, movies, favorites, history, etc. Back it up if needed.
+- **`ensure_user` timezone**: Uses `datetime.now(timezone.utc)` — avoid mixing aware/naive datetimes with SQLAlchemy `DateTime` columns.

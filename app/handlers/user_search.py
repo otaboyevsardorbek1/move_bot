@@ -60,15 +60,78 @@ async def search_query(message: Message, state: FSMContext):
     await state.clear()
 
 
+# Janr tugmalari klaviatürasi (qidiruv uchun)
+search_genre_kb = InlineKeyboardMarkup(inline_keyboard=[
+    [InlineKeyboardButton(text="🎬 Action", callback_data="genre_action")],
+    [InlineKeyboardButton(text="🎭 Drama", callback_data="genre_drama")],
+    [InlineKeyboardButton(text="😄 Comedy", callback_data="genre_comedy")],
+    [InlineKeyboardButton(text="😱 Horror", callback_data="genre_horror")],
+    [InlineKeyboardButton(text="🔮 Thriller", callback_data="genre_thriller")],
+    [InlineKeyboardButton(text="📽️ Sci-Fi", callback_data="genre_sci_fi")],
+    [InlineKeyboardButton(text="🎨 Animation", callback_data="genre_animation")],
+    [InlineKeyboardButton(text="📺 Documentary", callback_data="genre_documentary")],
+    [InlineKeyboardButton(text="🆔 Barcha janrlar", callback_data="genre_all")],
+    [InlineKeyboardButton(text="◀️ Orqaga", callback_data="user_search")],
+])
+
+
 @router.callback_query(F.data == "search_genre")
 async def search_by_genre(call: CallbackQuery, state: FSMContext):
     """Janr bo'yicha qidiruv"""
     await state.update_data(search_mode="genre")
     await state.set_state(UserSearch.waiting_query)
     await call.message.answer(
-        "🏷️ <b>Janr nomini kiriting:</b>\n"
-        "<i>action, drama, comedy, horror, thriller</i>"
+        "🏷️ <b>Qaysi janrlar orq qidirilsin?</b>\n"
+        "Quyidagilaridan birni yoki baurchildagi belgilanay tanglingiz mumkin:",
+        reply_markup=search_genre_kb,
     )
+    await call.answer()
+
+
+@router.callback_query(F.data.startswith("genre_"), StateFilter(UserSearch.waiting_query))
+async def search_by_genre_button(call: CallbackQuery, state: FSMContext):
+    """Janr tugmasi bosilganda - kinolarni janr bo'yicha qidirish"""
+    genre_map = {
+        "genre_action": "action",
+        "genre_drama": "drama",
+        "genre_comedy": "comedy",
+        "genre_horror": "horror",
+        "genre_thriller": "thriller",
+        "genre_sci_fi": "sci-fi",
+        "genre_animation": "animation",
+        "genre_documentary": "documentary",
+        "genre_all": None,  # Barcha janrlar
+    }
+    
+    data = call.data
+    genre = genre_map.get(data)
+    
+    async with async_session() as db:
+        if genre == "barcha" or genre is None:
+            # Barcha janrlar - boshqalarla qidirish mumkin, lekin uchun bo'lim bilan
+            movies = await repo.search_movies(db, "", limit=10)  # Bo'sh qidirish - barcha kinolar
+        else:
+            movies = await repo.get_movies_by_genre(db, genre, limit=10)
+    
+    if not movies:
+        await call.message.answer("❌ Bu janrga o'xshay kinolar topilmadi.")
+        await state.clear()
+        await call.answer()
+        return
+    
+    rows = []
+    for m in movies:
+        rows.append([InlineKeyboardButton(
+            text=f"🎬 {m.title[:30]}",
+            callback_data=f"get_movie|{m.id}"
+        )])
+    rows.append([InlineKeyboardButton(text="🔙 Orqaga", callback_data="user_menu")])
+    
+    await call.message.answer(
+        f"🔍 <b>{len(movies)} ta kino topildi:</b>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows)
+    )
+    await state.clear()
     await call.answer()
 
 

@@ -2,6 +2,7 @@
 Movies CRUD operations
 """
 from typing import Optional, List, Tuple
+from datetime import timedelta
 from sqlalchemy import select, delete, func, desc, String, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.models import Movie, MoviePart

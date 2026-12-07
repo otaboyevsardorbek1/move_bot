@@ -2,7 +2,7 @@
 Favorites CRUD operations
 """
 from typing import Optional, List
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.models import Favorite
 

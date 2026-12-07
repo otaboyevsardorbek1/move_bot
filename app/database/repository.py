@@ -34,3 +34,11 @@ from app.database.crud.ratings import (
 from app.database.crud.history import (
     add_to_history, get_user_history,
 )
+
+# Scheduled Broadcasts CRUD
+from app.database.crud.scheduled_broadcasts import (
+    list_scheduled_broadcasts, add_scheduled_broadcast, mark_scheduled_broadcast_sent,
+)
+
+# Admin Log CRUD
+from app.database.crud.admin_log import log_admin_action

@@ -2,7 +2,7 @@
 Move Bot — Yordamchi funksiyalar
 """
 import html
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from aiogram import Bot
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, User as TgUser
@@ -52,7 +52,7 @@ async def ensure_user(tg_user: Optional[TgUser]) -> tuple[Optional[User], bool]:
             user.first_name = tg_user.first_name
             user.last_name = tg_user.last_name
             user.is_premium_bot = bool(tg_user.is_premium)
-            user.last_activity = datetime.utcnow()
+            user.last_activity = datetime.now(timezone.utc)
         
         await db.commit()
         return user, created
