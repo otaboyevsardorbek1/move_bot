@@ -131,3 +131,39 @@ class TestMiddlewareImport:
         """SubscriptionMiddleware import qilinishi"""
         from app.middlewares.subscription import SubscriptionMiddleware
         assert SubscriptionMiddleware is not None
+class TestUserStates:
+    """Foydalanuvchi holati testlari"""
+
+    def test_user_state_model(self):
+        """UserState modeli maydonlar"""
+        from app.database.models import UserState
+        cols = [c.name for c in UserState.__table__.columns]
+        assert "user_id" in cols
+        assert "movie_id" in cols
+        assert "current_part" in cols
+        assert "is_paused" in cols
+        assert "last_watched_at" in cols
+        assert "total_parts" in cols
+
+    def test_upsert_user_state(self):
+        """UserState CRUD operatsiyalari"""
+        from app.database.crud.user_state import upsert_user_state, get_user_state
+        import asyncio
+        async def test():
+            from app.database.engine import async_session
+            async with async_session() as db:
+                # Yangi holat yaratish
+                state = await upsert_user_state(db, 12345, 1, current_part=1, total_parts=5)
+                assert state is not None
+                assert state.current_part == 1
+                assert state.total_parts == 5
+                
+                # Yangilash
+                state = await upsert_user_state(db, 12345, 1, current_part=2)
+                assert state.current_part == 2
+                
+                # Olish
+                state = await get_user_state(db, 12345, 1)
+                assert state is not None
+                assert state.current_part == 2
+        asyncio.run(test())

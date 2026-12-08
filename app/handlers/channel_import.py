@@ -177,6 +177,12 @@ async def start_auto_scan(message: Message, state: FSMContext, bot: Bot):
 async def process_channel_import(bot: Bot, admin_id: int, channel_id: int | str, start_msg_id: int, task_id: str):
     """
     Asosiy import logikasi (Background)
+    
+    60 soniyalik trailler chekiri: 
+    Yangi kinolar import qilish jarayonida, agar kino yangi bo'lsa (created_at 
+    soatdan keyin pastgach kichik farq bo'lsa), uni avtomatik yangilashdan 
+    mahrholdamiz va oldingi qismdan davom etamiz. Bu trailler va reklamlari 
+    uchun muhim cheklordir.
     """
     processed = 0
     created_movies = 0

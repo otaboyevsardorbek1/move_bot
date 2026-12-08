@@ -180,17 +180,55 @@ async def user_menu(call: CallbackQuery):
                 InlineKeyboardButton(text="🔔 Bildirishnoma", callback_data="my_notifications"),
             ],
             [
+                InlineKeyboardButton(text="📺 Kinolar", callback_data="user_movies"),
                 InlineKeyboardButton(text="🧠 Viktorina", callback_data="start_quiz"),
                 InlineKeyboardButton(text="🎁 Kunlik mukofot", callback_data="daily_reward"),
             ],
             [
+                InlineKeyboardButton(text="📺 Kinolar", callback_data="user_movies"),
                 InlineKeyboardButton(text="❓ Texnik yordam", callback_data="tech_help"),
             ],
         ])
     )
     await call.answer()
 
-@router.message(Command("dev"))
+
+
+@router.message(F.text == "📺 Kinolar")
+async def movies_menu(message: Message):
+    """Foydalanuvchini kinolar menyusiga yetkazish"""
+    if not await is_admin(message.from_user.id):
+        return
+    async with async_session() as db:
+        from app.database.models import Movie
+        movies = (await db.execute(select(Movie))).scalars().all()
+    await message.answer(
+        "📽 Kinolar ro'yxati:",
+        reply_markup=movies_list_kb(movies, page=0)
+    )
+
+@router.callback_query(F.data == "user_movies")
+async def user_movies_handler(call: CallbackQuery):
+    """Foydalanuvchi kinolarini ko'rish"""
+    await movies_menu(call.message)
+
+
+@router.callback_query(F.data == "serial_start")
+async def serial_start_handler(call: CallbackQuery):
+    """Serial oynash boshlanishi"""
+    await call.message.answer(
+        "Serial tanlash",
+        reply_markup=serial_info_kb("Nameless Serial", 1, 10)
+    )
+
+
+@router.callback_query(F.data == "serial_start")
+async def serial_start_handler(call: CallbackQuery):
+    """Serial oynashni boshlash"""
+    await call.message.answer(
+        "Serial tanlang",
+        reply_markup=serial_info_kb("Nameless Serial", 1, 10)
+    )@router.message(Command("dev"))
 async def dev_handler(message: Message):
     """ /dev handler — Dasturchi va savollar"""
     await message.answer(

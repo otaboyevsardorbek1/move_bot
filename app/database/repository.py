@@ -26,6 +26,9 @@ from app.database.crud.favorites import (
     add_favorite, remove_favorite, get_user_favorites, is_favorite,
 )
 
+# Premium CRUD
+from app.database.crud.premium import set_premium, remove_premium, is_user_premium
+
 # Ratings CRUD
 from app.database.crud.ratings import (
     set_rating, get_movie_rating, get_movie_comments,

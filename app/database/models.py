@@ -115,6 +115,8 @@ class Movie(Base):
     views: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+    serial_name: Mapped[Optional[str]] = mapped_column(String(100), default=None)
+    season: Mapped[Optional[int]] = mapped_column(Integer, default=None)
     
     parts: Mapped[List["MoviePart"]] = relationship(back_populates="movie", cascade="all, delete-orphan")
 
@@ -138,13 +140,17 @@ class MoviePart(Base):
 
 
 class UserState(Base):
-    """FSM — foydalanuvchi qaysi bosqichda"""
+    """Foydalanuvchi holati: qayerda to'xtagan, qaysi qism"""
     __tablename__ = "user_states"
     
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
-    state: Mapped[str] = mapped_column(String(64))
-    payload: Mapped[Optional[str]] = mapped_column(Text)  # JSON
-    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+    movie_id: Mapped[int] = mapped_column(Integer, ForeignKey("movies.id", ondelete="CASCADE"), index=True, nullable=True)
+    state: Mapped[str] = mapped_column(String(64), default="", index=True)  # FSM holati
+    payload: Mapped[str] = mapped_column(String(256), default="{}")  # FSM ma'lumotlari
+    current_part: Mapped[int] = mapped_column(Integer, default=1)
+    is_paused: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_watched_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    total_parts: Mapped[int] = mapped_column(Integer, default=1)
     
     user: Mapped[User] = relationship(back_populates="states")
 
@@ -283,3 +289,20 @@ class Admin2FASession(Base):
     user_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+
+
+class ImportProgress(Base):
+    """Import progress tracking"""
+    __tablename__ = "import_progress"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    channel_id: Mapped[int] = mapped_column(Integer, index=True)
+    start_msg_id: Mapped[int] = mapped_column(Integer)
+    current_msg_id: Mapped[int] = mapped_column(Integer)
+    processed: Mapped[int] = mapped_column(Integer, default=0)
+    created_movies: Mapped[int] = mapped_column(Integer, default=0)
+    updated_parts: Mapped[int] = mapped_column(Integer, default=0)
+    errors: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(20), default="running")  # running | paused | finished | error
+    last_check: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
