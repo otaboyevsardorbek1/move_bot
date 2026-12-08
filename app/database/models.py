@@ -28,6 +28,10 @@ class User(Base):
     last_name: Mapped[Optional[str]] = mapped_column(String(128))
     language: Mapped[str] = mapped_column(String(8), default="uz")
     
+    # Qidirish maydoni
+    name: Mapped[Optional[str]] = mapped_column(String(128), default="")
+    code: Mapped[Optional[str]] = mapped_column(String(64), default="", index=True)
+    
     # Premium
     is_premium_bot: Mapped[bool] = mapped_column(Boolean, default=False)
     premium_until: Mapped[Optional[datetime]] = mapped_column(DateTime)

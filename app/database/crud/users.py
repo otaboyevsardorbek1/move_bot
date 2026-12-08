@@ -9,12 +9,12 @@ from app.database.models import User
 
 
 async def upsert_user(db: AsyncSession, uid: int, username=None, first_name=None, 
-                      last_name=None, is_premium_bot=False, referred_by=None):
+                      last_name=None, name=None, code=None, is_premium_bot=False, referred_by=None):
     """Foydalanuvchini yaratish yoki yangilash"""
     user = await db.get(User, uid)
     if not user:
         user = User(id=uid, username=username, first_name=first_name, 
-                   last_name=last_name, is_premium_bot=is_premium_bot, referred_by=referred_by)
+                   last_name=last_name, name=name, code=code, is_premium_bot=is_premium_bot, referred_by=referred_by)
         db.add(user)
         if referred_by and referred_by != uid:
             referrer = await db.get(User, referred_by)
@@ -24,6 +24,8 @@ async def upsert_user(db: AsyncSession, uid: int, username=None, first_name=None
         user.username = username
         user.first_name = first_name
         user.last_name = last_name
+        user.name = name
+        user.code = code
         user.is_premium_bot = is_premium_bot
         user.last_activity = datetime.utcnow()
     await db.commit()
@@ -75,7 +77,7 @@ async def get_active_users_24h(db: AsyncSession) -> int:
 
 
 async def search_users(db: AsyncSession, query: str, limit: int = 20) -> List[User]:
-    """Foydalanuvchilarni qidirish"""
+    """Foydalanuvchilarni qidirish (username, name, code, id orqali)"""
     q = query.strip()
     r = await db.execute(
         select(User).where(
@@ -83,9 +85,30 @@ async def search_users(db: AsyncSession, query: str, limit: int = 20) -> List[Us
                 User.username.ilike(f"%{q}%"),
                 User.first_name.ilike(f"%{q}%"),
                 User.last_name.ilike(f"%{q}%"),
+                User.name.ilike(f"%{q}%"),
+                User.code.ilike(f"%{q}%"),
                 User.id.cast(String).ilike(f"%{q}%")
             )
         ).limit(limit)
+    )
+    return list(r.scalars().all())
+
+
+async def search_users_by_code(db: AsyncSession, code: str, limit: int = 20) -> List[User]:
+    """Foydalanuvchini faqat code maydonida qidirish"""
+    q = code.strip()
+    r = await db.execute(
+        select(User).where(
+            User.code.ilike(f"%{q}%")
+        ).limit(limit)
+    )
+    return list(r.scalars().all())
+
+
+async def get_premium_users(db: AsyncSession) -> List[User]:
+    """Premium bo'lgan foydalanuvchilarni olish"""
+    r = await db.execute(
+        select(User).where(User.is_premium_bot == True)
     )
     return list(r.scalars().all())
 

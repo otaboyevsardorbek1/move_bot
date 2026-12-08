@@ -8,7 +8,8 @@ from typing import Optional, List, Tuple
 from app.database.crud.users import (
     upsert_user, get_user, block_user, unblock_user,
     count_users, count_blocked, get_active_users_24h, search_users,
-    get_all_users_ids,
+    search_users_by_code,
+    get_all_users_ids, get_premium_users,
 )
 
 # Movies CRUD
@@ -42,3 +43,11 @@ from app.database.crud.scheduled_broadcasts import (
 
 # Admin Log CRUD
 from app.database.crud.admin_log import log_admin_action
+
+# Advertisements CRUD
+from app.database.crud.advertisements import (
+    list_advertisements,
+    add_advertisement,
+    toggle_advertisement,
+    delete_advertisement,
+)

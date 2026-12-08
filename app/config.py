@@ -39,8 +39,8 @@ class Settings(BaseSettings):
     ADMIN_2FA_PASSWORD: Optional[str] = None
     
     # 🆕 Anti-flood
-    ANTIFLOOD_LIMIT: int = 5
-    ANTIFLOOD_WINDOW: int = 5
+    ANTIFLOOD_LIMIT: int = 10
+    ANTIFLOOD_WINDOW: int = 15
     
     # 🆕 Reklama
     ADS_EVERY_N_MESSAGES: int = 5

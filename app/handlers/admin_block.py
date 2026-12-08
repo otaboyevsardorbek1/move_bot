@@ -10,6 +10,7 @@ from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKe
 
 from app.database.engine import async_session
 from app.database import repository as repo
+from app.database.crud.users import search_users_by_code
 from app.utils.states import AdminBlock
 from app.utils.helpers import is_admin
 
@@ -87,9 +88,9 @@ async def block_id(message: Message, state: FSMContext):
     # Qidiruv rejimi
     if action == "search":
         async with async_session() as db:
-            users = await repo.search_users(db, text, limit=10)
+            users = await repo.search_users_by_code(db, text, limit=10)
         if not users:
-            await message.answer("❌ Foydalanuvchi topilmadi.")
+            await message.answer("❌ Code yordamida foydalanuvchi topilmadi.")
             await state.clear()
             return
         

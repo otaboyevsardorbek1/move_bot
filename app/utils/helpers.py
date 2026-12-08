@@ -42,6 +42,8 @@ async def ensure_user(tg_user: Optional[TgUser]) -> tuple[Optional[User], bool]:
                 username=tg_user.username,
                 first_name=tg_user.first_name,
                 last_name=tg_user.last_name,
+                name=tg_user.first_name or "",
+                code="",
                 is_premium_bot=bool(tg_user.is_premium),
                 is_blocked=False,
             )
@@ -51,6 +53,8 @@ async def ensure_user(tg_user: Optional[TgUser]) -> tuple[Optional[User], bool]:
             user.username = tg_user.username
             user.first_name = tg_user.first_name
             user.last_name = tg_user.last_name
+            user.name = tg_user.first_name or ""
+            user.code = ""
             user.is_premium_bot = bool(tg_user.is_premium)
             user.last_activity = datetime.now(timezone.utc)
         

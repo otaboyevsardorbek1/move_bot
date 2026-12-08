@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     first_name TEXT NOT NULL DEFAULT '',
     last_name  TEXT NOT NULL DEFAULT '',
     username   TEXT NOT NULL DEFAULT '',
+    name       TEXT NOT NULL DEFAULT '',
+    code       TEXT NOT NULL DEFAULT '',
     joined_at  TEXT NOT NULL,
     blocked    INTEGER NOT NULL DEFAULT 0
 );
@@ -90,6 +92,8 @@ CREATE TABLE IF NOT EXISTS fsm (
 CREATE INDEX IF NOT EXISTS idx_settings_key ON settings(key);
 CREATE INDEX IF NOT EXISTS idx_users_blocked ON users(blocked);
 CREATE INDEX IF NOT EXISTS idx_users_joined_at ON users(joined_at);
+CREATE INDEX IF NOT EXISTS idx_users_name ON users(name);
+CREATE INDEX IF NOT EXISTS idx_users_code ON users(code);
 CREATE INDEX IF NOT EXISTS idx_parts_movie_id ON parts(movie_id);
 CREATE INDEX IF NOT EXISTS idx_parts_movie_part ON parts(movie_id, part_no);
 CREATE INDEX IF NOT EXISTS idx_admins_user_id ON admins(user_id);

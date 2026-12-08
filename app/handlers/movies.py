@@ -18,16 +18,18 @@ from app.utils.helpers import is_admin, get_setting, clean_username
 router = Router()
 
 
-def upload_menu():
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="✅ kino joylash", callback_data="oddiyk"),
-                InlineKeyboardButton(text="➕ Qism qo'shish", callback_data="sseriya"),
-            ],
-            [InlineKeyboardButton(text="🗑 kinoni ochirish", callback_data="deletekino")],
-        ]
-    )
+def upload_menu(edit: bool = False):
+    """Kino yuklash menyusi — tugmalar tahrirliq holatiga qarabubahdir"""
+    rows = [
+        [
+            InlineKeyboardButton(text="✅ kino joylash", callback_data="oddiyk"),
+            InlineKeyboardButton(text="➕ Qism qo'shish", callback_data="sseriya"),
+        ],
+        [InlineKeyboardButton(text="🗑 kinoni ochirish", callback_data="deletekino")],
+    ]
+    if edit:
+        rows.append([InlineKeyboardButton(text="📝 Tahrirlash", callback_data="editkino")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 async def post_movie_to_channel(message: Message, movie_id: int, part_number: int, 
@@ -317,6 +319,15 @@ async def delete_movie_start(call: CallbackQuery, state: FSMContext):
     await call.answer()
 
 
+@router.callback_query(F.data == "editkino")
+async def edit_movie_start(call: CallbackQuery, state: FSMContext):
+    if not await is_admin(call.from_user.id):
+        return
+    await state.set_state(MovieState.edit_id)
+    await call.message.answer("📝 <b>Tahrirlash uchun kino ID sini kiriting:</b>", reply_markup=panel_button_kb)
+    await call.answer()
+
+
 @router.message(StateFilter(MovieState.delete_id))
 async def delete_movie_finish(message: Message, state: FSMContext):
     if not await is_admin(message.from_user.id):
@@ -335,3 +346,131 @@ async def delete_movie_finish(message: Message, state: FSMContext):
             text = f"⚠️ <code>{movie_id}</code> ID li kino topilmadi."
     await state.clear()
     await message.answer(text, reply_markup=panel_kb)
+
+
+@router.message(StateFilter(MovieState.edit_id))
+async def edit_movie_id(message: Message, state: FSMContext):
+    if not await is_admin(message.from_user.id):
+        return
+    if not message.text or not message.text.strip().isdigit():
+        await message.answer("❌ Faqat ID kiriting.")
+        return
+    movie_id = int(message.text.strip())
+    async with async_session() as db:
+        movie = await db.get(Movie, movie_id)
+        if not movie:
+            await message.answer(f"❌ <code>{movie_id}</code> ID li kino topilmadi.")
+            return
+    await state.update_data(edit_movie_id=movie_id)
+    await state.set_state(MovieState.edit_field)
+    # Boshlang'ich menyu: qaysi maydonni tahrir qilamiz?
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📝 Nom", callback_data="edit_title|{movie_id}".format(movie_id=movie_id))],
+        [InlineKeyboardButton(text="🏷️ Janr", callback_data="edit_genre|{movie_id}".format(movie_id=movie_id))],
+        [InlineKeyboardButton(text="📅 Yil", callback_data="edit_year|{movie_id}".format(movie_id=movie_id))],
+        [InlineKeyboardButton(text="🌍 Davlat", callback_data="edit_country|{movie_id}".format(movie_id=movie_id))],
+        [InlineKeyboardButton(text="🔙 Orqaga", callback_data="upload_menu")],
+    ])
+    await message.answer(f"📽 <b>{movie_id}</b> ID li kino tahrir qilinayapti.\nQaysi maydonni o'zgartirmoqchisiz?", reply_markup=kb)
+
+
+@router.callback_query(F.data.startswith("edit_title|") | F.data.startswith("edit_genre|") | F.data.startswith("edit_year|") | F.data.startswith("edit_country|"))
+async def edit_field_callback(call: CallbackQuery, state: FSMContext):
+    if not await is_admin(call.from_user.id):
+        return
+    data = call.data.split("|")
+    field = data[0].replace("edit_", "")
+    movie_id = int(data[1])
+    await state.update_data(edit_movie_id=movie_id, edit_field=field)
+    
+    prompts = {
+        "title": "📝 Yangi nomni kiriting:",
+        "genre": "🏷️ Yangi janrni kiriting (action, drama, comedy, horror, thriller):",
+        "year": "📅 Yangi yilni kiriting (masalan: 2025):",
+        "country": "🌍 Yangi davlatni kiriting:",
+    }
+    
+    await call.message.answer(prompts.get(field, "Yangi qiymatni kiriting:"))
+    await state.set_state(MovieState.edit_field)
+    await call.answer()
+
+
+@router.message(StateFilter(MovieState.edit_field), F.text)
+async def edit_field_text(message: Message, state: FSMContext):
+    if not await is_admin(message.from_user.id):
+        return
+    data = await state.get_data()
+    movie_id = data["edit_movie_id"]
+    field = data["edit_field"]
+    value = (message.text or "").strip()
+    
+    if field == "year":
+        if not value.isdigit():
+            await message.answer("❌ Yil faqat raqam bo'lishi kerak.")
+            return
+        value = int(value)
+    
+    field_map = {
+        "title": "title",
+        "genre": "genre",
+        "year": "year",
+        "country": "country",
+    }
+    
+    if field not in field_map:
+        await message.answer("❌ Noma'lum maydon.")
+        await state.clear()
+        return
+    
+    async with async_session() as db:
+        ok = await repo.update_movie(db, movie_id, **{field_map[field]: value})
+        if ok:
+            await repo.log_admin_action(
+                db, message.from_user.id, "edit_movie",
+                target=str(movie_id), details=f"{field}={str(value)[:50]}"
+            )
+    
+    await state.clear()
+    await message.answer("✅ Kino yangilandi!")
+    await message.answer("<b>✅ Admin paneliga qaytdingiz!</b>", reply_markup=panel_kb)
+
+
+@router.message(StateFilter(MovieState.edit_field), F.photo)
+async def edit_field_photo(message: Message, state: FSMContext):
+    if not await is_admin(message.from_user.id):
+        return
+    data = await state.get_data()
+    if data["edit_field"] != "poster":
+        return
+    photo = message.photo[-1].file_id if message.photo else ""
+    
+    async with async_session() as db:
+        await repo.update_movie(db, data["edit_movie_id"], poster_file_id=photo)
+        await repo.log_admin_action(
+            db, message.from_user.id, "edit_poster",
+            target=str(data["edit_movie_id"])
+        )
+    
+    await state.clear()
+    await message.answer("✅ Poster yangilandi!")
+    await message.answer("<b>✅ Admin paneliga qaytdingiz!</b>", reply_markup=panel_kb)
+
+
+@router.message(StateFilter(MovieState.edit_field), F.video)
+async def edit_field_video(message: Message, state: FSMContext):
+    if not await is_admin(message.from_user.id):
+        return
+    data = await state.get_data()
+    if data["edit_field"] != "trailer":
+        return
+    
+    async with async_session() as db:
+        await repo.update_movie(db, data["edit_movie_id"], trailer_file_id=message.video.file_id)
+        await repo.log_admin_action(
+            db, message.from_user.id, "edit_trailer",
+            target=str(data["edit_movie_id"])
+        )
+    
+    await state.clear()
+    await message.answer("✅ Treyler yangilandi!")
+    await message.answer("<b>✅ Admin paneliga qaytdingiz!</b>", reply_markup=panel_kb)

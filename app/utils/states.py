@@ -112,4 +112,5 @@ class ImportState(StatesGroup):
     waiting_file = State()
     waiting_channel = State()
     waiting_messages = State()
+    waiting_start_msg_id = State()
 
