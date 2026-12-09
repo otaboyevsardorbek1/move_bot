@@ -26,6 +26,7 @@ from app.handlers import (
     admin_ads, admin_premium,
     # Admin ilg'or (5-bosqich)
     admin_stats_chart, admin_2fa, admin_import, admin_import_file, channel_import,
+    admin_premium_movies,
     # User kengaytmalari (4-bosqich)
     user_search, user_favorites, user_history, user_rating,
     user_notifications, user_profile, user_inline, user_trending,
@@ -87,6 +88,7 @@ async def main():
     # Admin ilg'or
     dp.include_router(admin_stats_chart.router)
     dp.include_router(admin_import.router)
+    dp.include_router(admin_premium_movies.router)
     dp.include_router(import_router)
     dp.include_router(channel_import.router)
     
