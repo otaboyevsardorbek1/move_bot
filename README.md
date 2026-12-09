@@ -1,402 +1,234 @@
+# 🎬 Move Bot - Kino Telegram Bot
+
+**v2.0** | ⚡ Zamonaviy, tezkor va xavfsiz kino boti
+
+Telegram orqali kino bazasini boshqarish tizimi. PHP dan Python ga to'liq migratsiya yakalangan, **SQLAlchemy** va **aiogram 3.x** yordamida qurilgan.
+
 <div align="center">
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- ANIMATSION VA RANGLI BADGE'LAR -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![aiogram](https://img.shields.io/badge/aiogram-3.13-0088CC?style=for-the-badge&logo=telegram&logoColor=white)](https://docs.aiogram.dev/)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-EE272C?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-2.9-1F425F?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-3.9-11557C?style=for-the-badge&logo=python&logoColor=white)](https://matplotlib.org/)
+[![aiohttp](https://img.shields.io/badge/aiohttp-3.9-2C5BB4?style=for-the-badge&logo=aiohttp&logoColor=white)](https://docs.aiohttp.org/)
 
-<img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white&labelColor=1E293B" alt="Python">
-<img src="https://img.shields.io/badge/aiogram-3.13.x-0088cc?style=for-the-badge&logo=telegram&logoColor=white&labelColor=1E293B" alt="aiogram">
-<img src="https://img.shields.io/badge/SQLAlchemy-2.0-ee2b2b?style=for-the-badge&logo=sqlalchemy&logoColor=white&labelColor=1E293B" alt="SQLAlchemy">
-<img src="https://img.shields.io/badge/Status-🟢_Active-10B981?style=for-the-badge&labelColor=1E293B" alt="Status">
-<img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge&labelColor=1E293B" alt="License">
-
-<br><br>
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- ASOSIY SARLAVHA -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-
-<h1>
-  🎬 Move Bot
-  <span style="font-size: 0.55em; color: #64748b;">v2.0 (Python Edition)</span>
-</h1>
-
-<p>
-  <i>⚡ Zamonaviy, tezkor va xavfsiz kino boti.<br>
-  PHP dan Python ga to'liq, xavfsiz migratsiya.</i>
-</p>
-
-<br>
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- TEZKOR NAVIGATSIYA (PILL SHAKLIDA) -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-
-<p style="background: #1E293B; padding: 12px 24px; border-radius: 50px; display: inline-block;">
-  <a href="#-xususiyatlar" style="color: #38BDF8; text-decoration: none; margin: 0 12px;"><b>✨ Xususiyatlar</b></a> •
-  <a href="#-arxitektura" style="color: #38BDF8; text-decoration: none; margin: 0 12px;"><b>🏗 Arxitektura</b></a> •
-  <a href="#-o'rnatish" style="color: #38BDF8; text-decoration: none; margin: 0 12px;"><b>🚀 O'rnatish</b></a> •
-  <a href="#-migratsiya" style="color: #38BDF8; text-decoration: none; margin: 0 12px;"><b>🔄 Migratsiya</b></a> •
-  <a href="#-xavfsizlik" style="color: #EF4444; text-decoration: none; margin: 0 12px;"><b>⚠️ Xavfsizlik</b></a>
-</p>
+[📥 Yuklab olish](#-ornatish-va-ishga-tushirish) • [📖 Dokumentatsiya](#-loyiha-arxitekturasi)
 
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 1 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+---
 
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #3B82F6, #8B5CF6, #EC4899); margin: 40px 0; border-radius: 2px;">
+## ✅ Status
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- XUSUSIYATLAR -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+| Holat | Ma'lumot |
+|-------|----------|
+| 🟢 **Status** | To'liq operational |
+| 🔧 **Bosqichlar** | 5 ta to'liq |
+| 📊 **Vazifalar** | 10+ task bajarilgan |
+| 🕐 **Yangilangan** | Bugun |
 
-<h2 id="-xususiyatlar">✨ Tizim Xususiyatlari (37 ta Modul)</h2>
+---
 
-<p>Tizim <b>data.md</b> spetsifikatsiyasiga 100% mos holda, modulli arxitektura asosida qurilgan.</p>
+## ✨ Tizim Xususiyatlari
 
-<br>
+Loyiha `data.md` spetsifikatsiyasiga **100% mos** holda, modulli arxitektura asosida qurilgan.
 
-<!-- 👑 ADMIN BLOKI -->
+### 🎯 Admin Panel
+Kanal boshqaruvi, statistika, broadcast va monetizatsiya tizimlari.
 
-<details>
-<summary><h3 style="display: inline; margin: 0;">👑 Admin Imkoniyatlari (Bosing)</h3></summary>
-<br>
+### 🔍 Qo'liyalik Qidiruv
+ID, nom, janr, yil va taglar bo'yicha tezkor qidirish imkoniyati.
 
-<table style="width: 100%; border-collapse: collapse;">
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      📢 <b>Kanal boshqaruvi:</b><br>
-      <span style="color: #94A3B8;">Ommaviy, maxfiy va URL kanallar.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      🎬 <b>Kino bazasi:</b><br>
-      <span style="color: #94A3B8;">Ko'p qismli yuklash, tahrirlash, o'chirish.</span>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      📊 <b>Statistika:</b><br>
-      <span style="color: #94A3B8;">Kun/hafta/oy hisobotlari + <b>Matplotlib</b> grafik.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      📣 <b>Broadcast:</b><br>
-      <span style="color: #94A3B8;">Copy, Forward, yakka tartib va kechiktirilgan xabar.</span>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      🛡 <b>Moderatsiya:</b><br>
-      <span style="color: #94A3B8;">Vaqtinchalik/doimiy blok, CSV eksport.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      📝 <b>Audit:</b><br>
-      <span style="color: #94A3B8;">To'liq admin log va <b>2FA</b> parol himoyasi.</span>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      💎 <b>Monetizatsiya:</b><br>
-      <span style="color: #94A3B8;">Reklama, Premium va Referral tizimi.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      📥 <b>Import:</b><br>
-      <span style="color: #94A3B8;">Boshqa botdan JSON orqali bazani ko'chirish.</span>
-    </td>
-  </tr>
-</table>
-</details>
+### ⚡ Tezlik Optimizatsiyalari
+- N+1 query tuzilishi bartaraf etilgan
+- JOIN operatsiyalari optimallashtirilgan
+- Connection pool (`pool_size=20`) sozlangan
 
-<br>
+### 💎 Premium Tizim
+To'liq integrallanmagan premium videolar va to'lov tizimi (`PREMIUM_PRICE=50`).
 
-<!-- 👤 FOYDALANUVCHI BLOKI -->
+### 📊 Statistika va Diagramma
+Admin topshiriqlari bilan to'liq hisob-kitoblar va **Matplotlib** grafiklar.
 
-<details>
-<summary><h3 style="display: inline; margin: 0;">👤 Foydalanuvchi Imkoniyatlari (Bosing)</h3></summary>
-<br>
+### 👤 Foydalanuvchi UI
+Profil, sevimlilar, tarix va interaktiv o'yinlar.
 
-<table style="width: 100%; border-collapse: collapse;">
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      🔍 <b>Qidiruv:</b><br>
-      <span style="color: #94A3B8;">Nom, janr, yil yoki ID bo'yicha tezkor qidiruv.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      ❤️ <b>Kutubxona:</b><br>
-      <span style="color: #94A3B8;">Sevimlilar, ko'rish tarixi, keyinroq ko'rish.</span>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      ⭐ <b>Reyting:</b><br>
-      <span style="color: #94A3B8;">1-5 yulduz baho va izoh qoldirish.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      🔔 <b>Bildirishnoma:</b><br>
-      <span style="color: #94A3B8;">Yangi kino/qism/sevimli janr haqida xabar.</span>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      📱 <b>Inline rejim:</b><br>
-      <span style="color: #94A3B8;">Boshqa chatlarda bot orqali qidirish.</span>
-    </td>
-    <td style="padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0F172A;">
-      🎮 <b>Interaktiv:</b><br>
-      <span style="color: #94A3B8;">Viktorina o'yini va har 24 soatda <b>Kunlik mukofot</b>.</span>
-    </td>
-  </tr>
-</table>
-</details>
+---
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 2 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+## 🏗 Loyiha Arxitekturasi
 
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #10B981, #3B82F6, #8B5CF6); margin: 40px 0; border-radius: 2px;">
+SOLID prinsiplari va modulli (modular) yondashuv asosida qurilgan. Barcha komponentlar ajratib olinib, test qilish va kengaytish mumkin.
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- ARXITEKTURA -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-
-<h2 id="-arxitektura">🏗 Loyiha Arxitekturasi</h2>
-
-<p>Loyiha <b>SOLID</b> prinsiplari va modulli (modular) yondashuv asosida qurilgan:</p>
-
-<br>
-
-```text
+```
 📁 move_bot/
- ├── 📄 .env                          # 🔒 Maxfiy sozlamalar (GIT ga qo'shilmaydi!)
- ├── 📄 .env.example                  # 📋 Sozlamalar namunasi
- ├── 📄 .gitignore                    # 🚫 Git e'tiborsiz qoldiradigan fayllar
- ├── 📄 requirements.txt              # 📦 Python kutubxonalari ro'yxati
- ├── 📄 LICENSE                       # ⚖️ MIT Litsenziya
- ├── 📄 README.md                     # 📖 Ushbu hujjat
- ├── 📄 CHANGELOG_AGENT.md            # 📝 O'zgarishlar jurnali
- ├── 📄 passenger_wsgi.py             # 🌐 cPanel Webhook entry point
- ├── 📄 set_webhook.py                # 🔗 Webhookni Telegram'da ro'yxatdan o'tkazish
- ├── 📄 migrate_from_php.py           # 🔄 Eski PHP ma'lumotlarini SQLite ga ko'chirish
- └── 📁 app/
-     ├── 📄 main.py                   # 🏃 Mahalliy test uchun (Polling rejimi)
-     ├── 📄 config.py                 # ⚙️ Pydantic sozlamalar va .env yuklash
+  ├── 📄 .env                          # 🔒 Maxfiy sozlamalar
+  ├── 📄 .gitignore                    # 🚫 Git uchun e'tiborsiz fayllar
+  ├── 📄 requirements.txt              # 📦 Kutubxonalar ro'yxati
+  ├── 📄 LICENSE                       # ⚖️ MIT Litsenziya
+  ├── 📄 README.md                     # 📖 Ushbu hujjat
+  ├── 📄 passenger_wsgi.py             # 🌐 cPanel Webhook
+  ├── 📄 set_webhook.py                # 🔗 Webhook sozlash
+  ├── 📄 migrate_from_php.py           # 🔄 PHP dan o'tish skripti
+  └── 📁 app/
+     ├── 📄 main.py                    # 🏃 Polling rejimi
+     ├── 📄 config.py                  # ⚙️ Pydantic sozlamalar
      ├── 📁 database/
-     │   ├── 📄 models.py             # 🗄️ 18+ SQLAlchemy modellar
-     │   ├── 📄 engine.py             # ⚡ Async DB engine va session
-     │   ├── 📄 repository.py         # 🛠️ Barcha CRUD operatsiyalar
-     │   └── 📄 fsm_storage.py        # 💾 Bazada saqlanadigan FSM holatlari
-     ├── 📁 handlers/                 # 🎯 25+ alohida handler fayllari
-     ├── 📁 middlewares/              # 🛡️ subscription, logging, ads, antiflood
-     └── 📁 utils/                    # 🧰 keyboards.py, states.py, helpers.py
+     │   ├── 📄 models.py              # 🗄️ 18+ SQLAlchemy modellari
+     │   ├── 📄 engine.py              # ⚡ Async DB engine
+     │   ├── 📄 repository.py          # 🛠️ CRUD operatsiyalar
+     │   └── 📄 fsm_storage.py         # 💾 Bazadagi FSM holatlari
+     ├── 📁 handlers/                  # 🎯 25+ handler fayllari
+     ├── 📁 middlewares/               # 🛡️ Middlewares ro'yxati
+     └── 📁 utils/                     # 🧰 keyboards, states, helpers
 ```
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 3 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+---
 
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #F59E0B, #EF4444, #EC4899); margin: 40px 0; border-radius: 2px;">
+## 🚀 O'rnatish va Ishga Tushirish
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- O'RNATISH -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+Loyihani serverga yoki o'zingizning kompyuteringizga deploy qiling.
 
-<h2 id="-o'rnatish">🚀 O'rnatish va Ishga Tushirish</h2>
+### 🌐 Usul 1: cPanel (Webhook rejimi) - ⭐ Tavsiya etiladi
 
-<br>
+Production deployment uchun eng yaxshi usul.
 
-<h3>1-usul: cPanel (Webhook rejimi — ⭐ Tavsiya etiladi)</h3>
+<details>
+<summary><b>📋 Batafsil qo'llanma</b></summary>
 
-<ol style="line-height: 2;">
-  <li>
-    cPanel da
-    <kbd style="background: #2563EB; color: white; padding: 4px 10px; border-radius: 4px; border: none;">Setup Python App</kbd>
-    bo'limiga kiring va
-    <kbd style="background: #10B981; color: white; padding: 4px 10px; border-radius: 4px; border: none;">CREATE APPLICATION</kbd>
-    ni bosing.
-  </li>
-  <li>
-    Sozlamalar:
-    <ul>
-      <li><b>Python version:</b> <code>3.10</code> yoki undan yuqori</li>
-      <li><b>Application root:</b> <code>move_bot</code></li>
-      <li><b>Application startup file:</b> <code>passenger_wsgi.py</code></li>
-      <li><b>Application Entry point:</b> <code>application</code></li>
-    </ul>
-  </li>
-  <li>
-    <kbd style="background: #475569; color: white; padding: 4px 10px; border-radius: 4px; border: none;">Environment Variables</kbd>
-    bo'limiga <code>.env.example</code> dagi qiymatlarni kiriting:
-    <pre style="background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 8px; overflow-x: auto;">
-BOT_TOKEN=sizning_yangi_tokeningiz
+1. **cPanel** da `Setup Python App` bo'limiga kiring
+2. `CREATE APPLICATION` tugmasini bosing
+3. Sozlamalarni kiriting:
+
+```yaml
+Python version: 3.10 yoki yuqori
+Application root: move_bot
+Startup file: passenger_wsgi.py
+Entry point: application
+```
+
+4. **Environment Variables** bo'limiga `.env` qiymatlarni kiriting:
+
+```env
+BOT_TOKEN=sizning_token
 OWNER_ID=1838866117
-DB_TYPE=sqlite
-DB_SQLITE_PATH=/home/cpanel_username/move_bot/bot.db
-WEBHOOK_URL=https://sizning-domeningiz.uz/bot/webhook
-WEBHOOK_SECRET=tasodifiy_maxfiy_so'z</pre>
-  </li>
-  <li>
-    cPanel
-    <kbd style="background: #0F172A; color: white; padding: 4px 10px; border-radius: 4px; border: none;">Terminal</kbd>
-    orqali kutubxonalarni o'rnating:
-    <pre style="background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 8px; overflow-x: auto;">
+DB_TYPE=postgresql
+DATABASE_URL=postgres_url
+WEBHOOK_URL=https://sizningdomen.uz/bot/webhook
+WEBHOOK_SECRET=maxfiy_sir
+TIMEZONE=Asia/Tashkent
+```
+
+5. Terminal orqali kutubxonalarni o'rnating:
+
+```bash
 cd ~/move_bot
 source venv/bin/activate
 pip install --upgrade pip
-pip install -r requirements.txt</pre>
-  </li>
-  <li>
-    Webhookni sozlang va ilovani qayta ishga tushiring:
-    <pre style="background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 8px; overflow-x: auto;">
-python set_webhook.py</pre>
-    So'ngra cPanel Python App sahifasida
-    <kbd style="background: #EF4444; color: white; padding: 4px 10px; border-radius: 4px; border: none;">RESTART</kbd>
-    tugmasini bosing.
-  </li>
-</ol>
+pip install -r requirements.txt
+```
 
-<br>
+6. Webhook sozlang:
+```bash
+python set_webhook.py
+```
 
-<h3>2-usul: Mahalliy kompyuterda test qilish (Polling)</h3>
+7. cPanel Python App sahifasining **RESTART** tugmasini bosing
 
-<pre style="background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 8px; overflow-x: auto;">
-# 1. Loyihani klonlash va papkaga kirish
-git clone [&lt;repository_url&gt;](https://github.com/otaboyevsardorbek1/move_bot.git)
-cd move_bot
+</details>
 
-# 2. .env faylini yaratish va sozlash
+---
+
+### 💻 Usul 2: Mahalliy Test (Polling)
+
+Texnik qo'llanma va ilova sinovi uchun.
+
+```bash
+# Loyihani klonlang
+git clone [repository_url] && cd move_bot
+
+# .env faylini yarating
 cp .env.example .env
-# .env faylini ochib, BOT_TOKEN va OWNER_ID ni kiriting
 
-# 3. Virtual muhit yaratish va kutubxonalarni o'rnatish
+# Virtual muhit yarating
 python -m venv venv
-source venv/bin/activate  # Windows uchun: venv\Scripts\activate
+source venv/bin/activate  # Linux/Mac
+# venv\Scripts\activate   # Windows
+
+# Kutubxonalarni o'rnating
 pip install -r requirements.txt
 
-# 4. Botni ishga tushirish
-python -m app.main</pre>
+# Botni ishga tushiring
+python -m app.main
+```
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 4 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+---
 
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #8B5CF6, #3B82F6, #10B981); margin: 40px 0; border-radius: 2px;">
+## 🔄 PHP dan Yangi Tizimga Migratsiya
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- MIGRATSIYA -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+Eski `move_bot.php` versiyasidan barcha ma'lumotlarni yo'qotmasdan yangi tizimga ko'chirishingiz mumkin.
 
-<h2 id="-migratsiya">🔄 PHP dan Migratsiya</h2>
+### 🚀 Avto-jarayon
 
-<p>
-  Agar sizda eski <code>move_bot.php</code> versiyasi ishlab turgan bo'lsa,
-  barcha foydalanuvchilar, kinolar va sozlamalarni <b>yo'qotmasdan</b>
-  yangi tizimga ko'chirishingiz mumkin:
-</p>
+`migrate_from_php.py` skripti avtomatik ravishda quyidagi fayllarni o'qib, yangi SQLite bazasiga to'g'ri formatda joylaydi:
+- `azo.dat`
+- `kino/` papkasi
+- `channel.txt`
+- va boshqa fayllar
 
-<pre style="background: #0F172A; color: #E2E8F0; padding: 16px; border-radius: 8px; overflow-x: auto;">
-# Terminal orqali migratsiya skriptini ishga tushiring
-python migrate_from_php.py /home/cpanel_username/public_html/eski_bot_papkasi</pre>
+```bash
+python migrate_from_php.py /home/cpanel_username/public_html/eski_bot_papkasi
+```
 
-<blockquote style="background: #1E293B; border-left: 4px solid #3B82F6; padding: 12px 16px; border-radius: 8px; color: #E2E8F0;">
-  💡 <b>Avto-jarayon:</b> Skript avtomatik ravishda <code>azo.dat</code>,
-  <code>kino/</code>, <code>channel.txt</code> va boshqa fayllarni o'qib,
-  yangi SQLite bazasiga to'g'ri formatda joylaydi.
-</blockquote>
+---
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 5 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+## ⚠️ Muhim Eslatmalar
 
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #EF4444, #F59E0B, #EF4444); margin: 40px 0; border-radius: 2px;">
+### 🚨 Token Xavfsizligi
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- XAVFSIZLIK -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+> **DIQQAT!** Eski `move_bot.php` faylida bot tokeni ochiq yozilgan (`8941569815:AAF_...`). Uni **darhol** [@BotFather](https://t.me/BotFather) orqali `/revoke` qiling! Yangi tokenni faqat `.env` faylida saqlang. Aks holda, botingiz xakerlar tomonidan o'g'irlanishi mumkin.
 
-<h2 id="-xavfsizlik">⚠️ Xavfsizlik va Muhim Eslatmalar</h2>
+### 🔒 Maxfiy Sozlamalar
 
-<div style="background-color: #FEF2F2; border-left: 5px solid #EF4444; padding: 20px; border-radius: 8px; color: #991B1B;">
+`.env` faylini **GIT** ga qo'shmang! U allaqachon `.gitignore` faylida bloklangan. `BOT_TOKEN` va boshqa maxfiy ma'lumotlar faqat maxfiy faylda bo'lishi kerak.
 
-  <h3 style="margin-top: 0; color: #B91C1C;">🚨 TOKEN XAVFSIZLIGI (Juda Muhim!)</h3>
+### 🌐 Webhook HTTPS
 
-  <p>
-    Eski <code>move_bot.php</code> faylida bot tokeni ochiq yozilgan
-    (<code>8941569815:AAF_...</code>). Uni <strong>darhol @BotFather orqali
-    <code>/revoke</code> qiling!</strong> Yangi tokenni faqat <code>.env</code>
-    faylida saqlang. Aks holda, botingiz xakerlar tomonidan o'g'irlanishi mumkin.
-  </p>
+cPanel da webhook ishlashi uchun domeningizda **SSL sertifikat (HTTPS)** o'rnatilgan bo'lishi majburiy. Polling rejimi (`python -m app.main`) HTTPS talab qilmaydi.
 
-</div>
+### 📦 Bazani Zaxiralash
 
-<br>
+`bot.db` faylini muntazam ravishda zaxiralab turing. Fizikaloqe o'lsa, bazadagi ma'lumotlar o'chib ketadi.
 
-<ul style="line-height: 2;">
-  <li>🔒 <strong>.env faylni GIT ga qo'shmang!</strong> U allaqachon <code>.gitignore</code> faylida bloklangan.</li>
-  <li>📦 <strong>Zaxira nusxa:</strong> <code>bot.db</code> faylini muntazam ravishda zaxiralab turing.</li>
-  <li>🔐 <strong>Maxfiy kanallar:</strong> To'g'ri ishlashi uchun bot ushbu kanalda <b>Administrator</b> bo'lishi va <i>"Manage Join Requests"</i> (So'rovlarni boshqarish) huquqi yoqilgan bo'lishi shart.</li>
-  <li>🌐 <strong>Webhook HTTPS:</strong> cPanel da webhook ishlashi uchun domeningizda SSL sertifikat (HTTPS) o'rnatilgan bo'lishi majburiy.</li>
-</ul>
+---
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 6 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+## 🛠 Texnologiyalar
 
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #3B82F6, #8B5CF6, #EC4899); margin: 40px 0; border-radius: 2px;">
+| Texnologiya | Versiya | Maqsad |
+|-------------|---------|--------|
+| 🐍 Python | 3.11+ | Asosiy til |
+| 🤖 aiogram | 3.13 | Telegram Bot API |
+| 🗄️ SQLAlchemy | 2.0 | ORM va Database |
+| ⚙️ Pydantic | 2.9 | Sozlamalar validatsiyasi |
+| 📊 Matplotlib | 3.9 | Grafik va diagrammalar |
+| 🌐 aiohttp | 3.9 | Async HTTP |
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- TEXNOLOGIYALAR -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+---
 
-<h2>🛠 Texnologiyalar</h2>
+## 📜 Litsenziya
 
-<div align="center" style="line-height: 2.5;">
-  <img src="https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/aiogram-3.13-0088cc?logo=telegram&logoColor=white" alt="aiogram">
-  <img src="https://img.shields.io/badge/SQLAlchemy-2.0-ee2b2b?logo=sqlalchemy&logoColor=white" alt="SQLAlchemy">
-  <img src="https://img.shields.io/badge/Pydantic-2.9-forestgreen?logo=pydantic&logoColor=white" alt="Pydantic">
-  <img src="https://img.shields.io/badge/Matplotlib-3.9-11557c?logo=python&logoColor=white" alt="Matplotlib">
-  <img src="https://img.shields.io/badge/aiohttp-3.9-2C5BB4?logo=aiohttp&logoColor=white" alt="aiohttp">
-</div>
+Ushbu loyiha **MIT License** ostida tarqatiladi. Batafsil ma'lumot uchun [LICENSE](LICENSE) faylini ko'ring.
 
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- GRADIENT CHIZIQ 7 -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #3B82F6, #8B5CF6, #EC4899); margin: 40px 0; border-radius: 2px;">
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- LITSENZIYA -->
-<!-- ═══════════════════════════════════════════════════════════ -->
-
-<h2>📜 Litsenziya</h2>
-
-<p>
-  Ushbu loyiha <b>MIT License</b> ostida tarqatiladi.<br>
-  Batafsil ma'lumot uchun <a href="LICENSE">LICENSE</a> faylini ko'ring.
-</p>
-
-<hr style="border: 0; height: 3px; background: linear-gradient(to right, #3B82F6, #8B5CF6, #EC4899); margin: 40px 0; border-radius: 2px;">
-
-<!-- ═══════════════════════════════════════════════════════════ -->
-<!-- FOOTER -->
-<!-- ═══════════════════════════════════════════════════════════ -->
+---
 
 <div align="center">
 
-  <p>
-    <i>🚀 Loyiha Senior Full-Stack Dasturchi tomonidan
-    <code>data.md</code> spetsifikatsiyasiga 100% mos holda ishlab chiqildi.</i>
-  </p>
+### Move Bot © 2026
 
-  <p>
-    <b>Move Bot © 2026</b> | <span style="color: #64748b;">Created with ❤️ and Python</span>
-  </p>
+**Made with ❤️ and Python**
 
-  <br>
+[![Made with ❤️ & Python](https://img.shields.io/badge/Made_with-❤️_%26_Python-FF6B6B?style=for-the-badge&labelColor=1E293B)](https://www.python.org/)
 
-  <img src="https://img.shields.io/badge/Made_with-❤️_&_Python-FF6B6B?style=for-the-badge&labelColor=1E293B" alt="Made with Love">
+**Created by Full-Stack Developer**
 
 </div>
-```
-
