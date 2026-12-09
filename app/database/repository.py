@@ -19,6 +19,7 @@ from app.database.crud.movies import (
     delete_movie, search_movies, get_movies_by_genre,
     get_movies_by_year, get_trending_movies, get_new_movies,
     get_random_movie, get_top_movies_by_downloads, list_all_movies,
+    search_by_tags,
 )
 
 # Favorites CRUD
@@ -39,13 +40,16 @@ from app.database.crud.history import (
     add_to_history, get_user_history,
 )
 
+# Watch Later CRUD
+from app.database.crud.watch_later import add_watch_later, get_user_watch_later, remove_watch_later
+
 # Scheduled Broadcasts CRUD
 from app.database.crud.scheduled_broadcasts import (
     list_scheduled_broadcasts, add_scheduled_broadcast, mark_scheduled_broadcast_sent,
 )
 
 # Admin Log CRUD
-from app.database.crud.admin_log import log_admin_action
+from app.database.crud.admin_log import log_admin_action, get_admin_logs
 
 # Advertisements CRUD
 from app.database.crud.advertisements import (
@@ -54,3 +58,13 @@ from app.database.crud.advertisements import (
     toggle_advertisement,
     delete_advertisement,
 )
+
+# Import Progress CRUD
+from app.database.crud.import_progress import (
+    create_import_progress, get_import_progress, get_import_progress_by_user_channel,
+    update_import_progress, set_status, increment_processed, increment_created,
+    increment_updated_parts, increment_errors, finish_import, fail_import,
+)
+
+# Channel stats CRUD
+from app.database.crud.channels import get_channel_stats, increment_channel_subscribers

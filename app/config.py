@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # 🆕 Kunlik mukofot
     DAILY_REWARD_COINS: int = 10
     
+    # 🆕 Pul tolov va Premium
+    PREMIUM_PRICE: int = 50
+    
     # Channels (from .env)
     PUBLIC_CHANNELS: str = ""
     SECRET_CHANNELS: str = ""

@@ -149,3 +149,27 @@ async def list_all_movies(db: AsyncSession, offset: int = 0, limit: int = 20) ->
     """Barcha kinolar"""
     r = await db.execute(select(Movie).order_by(desc(Movie.created_at)).offset(offset).limit(limit))
     return list(r.scalars().all())
+
+async def search_by_tags(db: AsyncSession, tags: str, limit: int = 20) -> List[Movie]:
+    """Tags/label bo'lchiga kinolar qidirish"""
+    # Tags JSON formatida saqlanadi, misol: "action,comedy,thriller"
+    # Foydalanuvchi tags'lar comma ajaralganda, SQL ilike foydalanamiz
+    tag_list = [t.strip().lower() for t in tags.split(",") if t.strip()]
+    
+    # Har bir tag uchun qidirish va ular boglashtirish
+    # Oddiy approaches: title yoki maydondagi tags"larni qidirish
+    # Bu yerda basit qidiruv: tags maydoni taglardan biri bilan mos keladi
+    if tag_list:
+        # Bir necha tag bo'lsa, kamida bitta mos bo'lganlari topamiz
+        from sqlalchemy import or_
+        conditions = []
+        for tag in tag_list:
+            conditions.append(Movie.tags.ilike(f"%{tag}%"))
+        
+        r = await db.execute(
+            select(Movie).where(or_(*conditions)).order_by(desc(Movie.created_at)).limit(limit)
+        )
+    else:
+        r = await db.execute(select(Movie).order_by(desc(Movie.created_at)).limit(limit))
+    
+    return list(r.scalars().all())

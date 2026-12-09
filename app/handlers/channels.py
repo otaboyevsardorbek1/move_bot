@@ -445,3 +445,68 @@ async def chat_join_request_handler(event):
         )
     except Exception:
         pass
+@router.callback_query(F.data == "channel_stats")
+async def channel_stats(call: CallbackQuery):
+    """Kanal statistikasi"""
+    if not await is_admin(call.from_user.id):
+        await call.answer("❌ Siz admin emassiz.", show_alert=True)
+        return
+    
+    async with async_session() as db:
+        # Barcha kanallarni olish
+        channels = (await db.execute(select(Channel))).scalars().all()
+        
+        if not channels:
+            await call.message.answer("❌ Hali kanallar qo'shilmagan.")
+            await call.answer()
+            return
+        
+        text = "📊 <b>Kanallar statistikasi:</b>\n\n"
+        for ch in channels:
+            stats = await get_channel_stats(db, ch.id)
+            subs = stats.get('subscribers_count', 0)
+            text += f"📺 {ch.username or 'No username'}: {subs} a'zo\n"
+        
+        await call.message.answer(text)
+    await call.answer()
+
+
+@router.callback_query(F.data == "channel_stats_detail")
+async def channel_stats_detail(call: CallbackQuery, state: FSMContext):
+    """Kanal statistikasi detail - tanlangan kanal"""
+    data = await state.get_data()
+    channel_id = data.get('channel_id')
+    
+    if not channel_id:
+        await call.answer("❌ Kanal tanlanmagan.")
+        return
+    
+    async with async_session() as db:
+        stats = await get_channel_stats(db, channel_id)
+    
+    if not stats:
+        await call.message.answer("❌ Kanala oid ma'lumot topilmadi.")
+        await call.answer()
+        return
+    
+    text = f"📊 <b>Statistika:</b>\n\n"
+    text += f"📺 Kanal: {stats.get('channel_username', 'N/A')}\n"
+    text += f"👥 A'zo soni: {stats.get('subscribers_count', 0)}\n"
+    text += f"✅ Haftalik o'sish: {stats.get('weekly_subscribers', 0)}\n"
+    text += f"📅 Qo'sshilgan: {stats.get('added_at', 'N/A')}\n"
+    
+    # Kanal ko'rinishiga bog'liq qo'shimcha ma'lumotlar
+    if stats.get('channel_kind') == 'public':
+        text += f"🔗 Tur: Public kanal"
+    elif stats.get('channel_kind') == 'secret':
+        text += f"🔐 Tur: Maxfiy kanal"
+    else:
+        text += f"🔗 Tur: URL kanal"
+    
+    # Orqaga tugmasi
+    inline_kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="◀️ Orqaga", callback_data="admin_panel")]
+    ])
+    
+    await call.message.answer(text, reply_markup=inline_kb)
+    await call.answer()

@@ -87,6 +87,7 @@ async def main():
     # Admin ilg'or
     dp.include_router(admin_stats_chart.router)
     dp.include_router(admin_import.router)
+    dp.include_router(admin_import_file.router)
     dp.include_router(channel_import.router)
     
     # User kengaytmalari

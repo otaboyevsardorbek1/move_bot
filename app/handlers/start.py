@@ -166,6 +166,7 @@ async def user_menu(call: CallbackQuery):
             [
                 InlineKeyboardButton(text="🔍 Qidiruv", callback_data="user_search"),
                 InlineKeyboardButton(text="❤️ Sevimlilar", callback_data="my_favorites"),
+                InlineKeyboardButton(text="📌 Qo'lda kichkirish", callback_data="watch_later"),
             ],
             [
                 InlineKeyboardButton(text="📖 Tarix", callback_data="my_history"),

@@ -63,6 +63,7 @@ python -m app.main   # polling mode
   - `set_rating(db, uid, mid, score)` / `get_movie_rating(db, mid)`
   - `add_favorite(db, uid, mid)` / `remove_favorite(db, uid, mid)`
   - `get_trending_movies(db, days=7, limit=10)`
+  - `get_admin_logs(db, limit=20)` — admin logini olish`
 
 ## Middleware & Router Order
 **Middleware order (in `run_polling.py` and `app/main.py`)**:

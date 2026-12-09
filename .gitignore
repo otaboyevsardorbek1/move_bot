@@ -48,3 +48,5 @@ Thumbs.db
 
 # cPanel
 .passenger_wsgi.py
+
+version.md

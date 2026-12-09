@@ -106,6 +106,7 @@ class Movie(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)  # kino ID
     title: Mapped[str] = mapped_column(String(256), index=True)
     genre: Mapped[Optional[str]] = mapped_column(String(64), index=True)
+    tags: Mapped[Optional[str]] = mapped_column(String(256))  # JSON array of tags/labels
     year: Mapped[Optional[int]] = mapped_column(Integer, index=True)
     country: Mapped[Optional[str]] = mapped_column(String(64), index=True)
     poster_file_id: Mapped[Optional[str]] = mapped_column(String(256))
@@ -306,3 +307,15 @@ class ImportProgress(Base):
     errors: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(20), default="running")  # running | paused | finished | error
     last_check: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class WatchLater(Base):
+    """Qo'lda kichkirish ro'yxati"""
+    __tablename__ = "watch_later"
+    
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    movie_id: Mapped[int] = mapped_column(Integer, index=True)
+    added_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    
+    __table_args__ = (UniqueConstraint("user_id", "movie_id"),)
