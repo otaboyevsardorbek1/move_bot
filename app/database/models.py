@@ -119,6 +119,11 @@ class Movie(Base):
     serial_name: Mapped[Optional[str]] = mapped_column(String(100), default=None)
     season: Mapped[Optional[int]] = mapped_column(Integer, default=None)
     
+    # 🆕 PREMIUM UCHUN YANGI USTUNLAR
+    is_premium: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    premium_until: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    premium_description: Mapped[Optional[str]] = mapped_column(Text)
+    
     parts: Mapped[List["MoviePart"]] = relationship(back_populates="movie", cascade="all, delete-orphan")
 
 

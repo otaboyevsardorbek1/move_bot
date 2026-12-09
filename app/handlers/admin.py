@@ -379,6 +379,19 @@ async def ads_btn(message: Message):
     )
 
 
+@router.message(F.text == "💎 Premium Video")
+async def premium_video_btn(message: Message):
+    """Premium videolar tugmasi"""
+    if not await is_admin(message.from_user.id):
+        return
+    await message.answer(
+        "💎",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="💎 Premium Videolar", callback_data="admin_premium_movies")]
+        ])
+    )
+
+
 @router.message(F.text == "💎 Premium")
 async def prem_btn(message: Message):
     """Premium tugmasi"""

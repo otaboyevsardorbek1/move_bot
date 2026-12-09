@@ -187,7 +187,7 @@ def parts_keyboard(movie_id: int, parts: list[MoviePart]):
 
 
 async def send_movie_by_id(bot: Bot, chat_id: int, movie_id: int):
-    """Kinoni ID bo'yicha yuborish"""
+    """Kinoni ID bo'yicha yuborish — PREMIUM TEKSHIRUVI BILAN"""
     async with async_session() as db:
         movie = await db.get(Movie, movie_id)
         if not movie:
@@ -196,6 +196,27 @@ async def send_movie_by_id(bot: Bot, chat_id: int, movie_id: int):
                 f"<b>❌ Uzr, <code>{movie_id}</code> ID raqamli kino topilmadi.</b>",
             )
             return
+        
+        # 🆕 PREMIUM TEKSHIRUV
+        if movie.is_premium:
+            from app.database.models import User as DbUser
+            user = await db.get(DbUser, chat_id)
+            is_premium_user = (
+                user and user.is_premium_bot and 
+                user.premium_until and user.premium_until > datetime.utcnow()
+            )
+            
+            if not is_premium_user:
+                await bot.send_message(
+                    chat_id,
+                    f"💎 <b>{html.escape(movie.title)}</b>\n\n"
+                    f"🔒 Bu video faqat <b>Premium</b> foydalanuvchilar uchun.\n\n"
+                    f"💎 Premium obuna orqali b Videolarni tomosha qiling!",
+                    reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                        [InlineKeyboardButton(text="💎 Premium olish", callback_data="buy_premium")]
+                    ])
+                )
+                return
         
         parts = (
             await db.execute(
@@ -336,3 +357,96 @@ async def check_premium(bot: Bot, user_id: int) -> bool:
     from app.database import repository as repo
     async with async_session() as db:
         return await repo.check_premium(db, user_id)
+
+
+# ============ UI YORDAMCHI FUNKSIYALAR ============
+
+from aiogram.exceptions import TelegramBadRequest
+
+
+async def safe_edit_text(message, text: str, reply_markup=None) -> bool:
+    """
+    Xabarni xavfsiz tahrirlash.
+    Agar xabar tahrirlanmasa (masalan, bir xil matn bo'lsa), yangi xabar yuboradi.
+    """
+    try:
+        await message.edit_text(text, reply_markup=reply_markup)
+        return True
+    except TelegramBadRequest as e:
+        # "message is not modified" xatosi bo'lsa
+        if "not modified" in str(e).lower():
+            return True
+        # Boshqa xato bo'lsa, yangi xabar yuborish
+        try:
+            await message.answer(text, reply_markup=reply_markup)
+            return True
+        except Exception:
+            return False
+    except Exception:
+        try:
+            await message.answer(text, reply_markup=reply_markup)
+            return True
+        except Exception:
+            return False
+
+
+async def safe_edit_reply_markup(message, reply_markup) -> bool:
+    """Faqat klaviaturani xavfsiz yangilash"""
+    try:
+        await message.edit_reply_markup(reply_markup=reply_markup)
+        return True
+    except TelegramBadRequest:
+        return False
+    except Exception:
+        return False
+
+
+async def show_loading(message, text: str = "⏳ <b>Yuklanmoqda...</b>"):
+    """Loading xabarini ko'rsatish"""
+    return await message.answer(text)
+
+
+async def delete_message_safe(message):
+    """Xabarni xavfsiz o'chirish"""
+    try:
+        await message.delete()
+        return True
+    except Exception:
+        return False
+
+
+def format_number(n: int) -> str:
+    """Sonlarni chiroyli formatlash (1000 -> 1K, 1000000 -> 1M)"""
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}K"
+    return str(n)
+
+
+def truncate(text: str, max_len: int = 30, suffix: str = "...") -> str:
+    """Matnni qisqartirish"""
+    if not text:
+        return ""
+    text = str(text)
+    if len(text) <= max_len:
+        return text
+    return text[: max_len - len(suffix)] + suffix
+
+
+def format_datetime(dt, fmt: str = "%d.%m.%Y %H:%M") -> str:
+    """Sana/vaqtni formatlash (None bo'lsa '—')"""
+    if not dt:
+        return "—"
+    try:
+        return dt.strftime(fmt)
+    except Exception:
+        return "—"
+
+
+def empty_state_text(emoji: str, title: str, subtitle: str = "") -> str:
+    """Bo'sh holat uchun chiroyli matn"""
+    text = f"{emoji} <b>{title}</b>"
+    if subtitle:
+        text += f"\n\n<i>{subtitle}</i>"
+    return text

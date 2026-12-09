@@ -189,6 +189,9 @@ async def user_menu(call: CallbackQuery):
                 InlineKeyboardButton(text="📺 Kinolar", callback_data="user_movies"),
                 InlineKeyboardButton(text="❓ Texnik yordam", callback_data="tech_help"),
             ],
+            [
+                InlineKeyboardButton(text="💎 Premium", callback_data="user_premium"),
+            ],
         ])
     )
     await call.answer()

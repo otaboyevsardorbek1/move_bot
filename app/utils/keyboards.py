@@ -10,7 +10,8 @@ panel_kb = ReplyKeyboardMarkup(
     resize_keyboard=True,
     keyboard=[
         [KeyboardButton(text="📢 Kanallar"), KeyboardButton(text="📥 kino Yuklash")],
-        [KeyboardButton(text="✉ Xabarnoma"), KeyboardButton(text="📊 Statistika")],
+        [KeyboardButton(text="💎 Premium Video"), KeyboardButton(text="📊 Statistika")],
+        [KeyboardButton(text="✉ Xabarnoma"), KeyboardButton(text="⏰ Reja")],
         [KeyboardButton(text="🤖 Bot holati"), KeyboardButton(text="👥 Adminlar")],
         [KeyboardButton(text="🎬 Video ulash"), KeyboardButton(text="🛡 Himoya sukut")],
         [KeyboardButton(text="🔍 Qidiruv"), KeyboardButton(text="🏆 Top")],

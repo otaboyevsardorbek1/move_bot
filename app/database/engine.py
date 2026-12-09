@@ -6,12 +6,17 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from app.config import settings
 
 
-# Async engine yaratish
+# ✅ OPTIMALLASHTIRILGAN engine
 engine = create_async_engine(
     settings.database_url,
     echo=False,
     pool_pre_ping=True,
-    # SQLite uchun maxsus sozlamalar
+    # 🆕 Connection pool sozlamalari
+    pool_size=20,           # Maksimal ulanishlar soni
+    max_overflow=10,        # Qo'shimcha ulanishlar
+    pool_timeout=30,        # Ulanish kutish vaqti (sekund)
+    pool_recycle=1800,      # Ulanishni qayta ishlatish (30 daqiqa)
+    # SQLite uchun maxsus
     **({"connect_args": {"check_same_thread": False}} if settings.DB_TYPE == "sqlite" else {}),
 )
 

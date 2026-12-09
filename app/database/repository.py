@@ -3,6 +3,7 @@ Move Bot — CRUD operatsiyalar
 Barcha database operatsiyali modullar app/database/crud/ papkadasa
 """
 from typing import Optional, List, Tuple
+from sqlalchemy.ext.asyncio import AsyncSession
 
 # Users CRUD
 from app.database.crud.users import (
@@ -68,3 +69,37 @@ from app.database.crud.import_progress import (
 
 # Channel stats CRUD
 from app.database.crud.channels import get_channel_stats, increment_channel_subscribers
+
+# Optimallashtirilgan funksiya: kinolar va sevimlilar birga
+async def get_movies_with_favorites(db: AsyncSession, user_id: int, limit: int = 20):
+    """✅ Kinolarni sevimlilar belgisi bilan birga olish (1 so'rov)"""
+    from sqlalchemy import case, desc
+    from app.database.models import Favorite
+    
+    result = await db.execute(
+        select(
+            Movie,
+            case(
+                (Favorite.movie_id.isnot(None), True),
+                else_=False
+            ).label("is_favorite")
+        )
+        .outerjoin(
+            Favorite, 
+            (Favorite.movie_id == Movie.id) & (Favorite.user_id == user_id)
+        )
+        .order_by(desc(Movie.created_at))
+        .limit(limit)
+    )
+    return result.all()
+
+
+# Bulk olish: ko'p kinolarni bir so'rovda olish
+async def bulk_get_movies(db: AsyncSession, movie_ids: list[int]):
+    """✅ Ko'p kinolarni bir so'rovda olish"""
+    if not movie_ids:
+        return {}
+    result = await db.execute(
+        select(Movie).where(Movie.id.in_(movie_ids))
+    )
+    return {m.id: m for m in result.scalars().all()}
