@@ -31,6 +31,15 @@ from app.database.crud.favorites import (
 # Premium CRUD
 from app.database.crud.premium import set_premium, remove_premium, is_user_premium
 
+
+async def check_premium(db: AsyncSession, user_id: int) -> bool:
+    """Foydalanuvchiga premium ekanligini tekshirish"""
+    from app.database.models import User
+    user = await db.get(User, user_id)
+    if not user:
+        return False
+    return user.is_premium_bot
+
 # Ratings CRUD
 from app.database.crud.ratings import (
     set_rating, get_movie_rating, get_movie_comments,

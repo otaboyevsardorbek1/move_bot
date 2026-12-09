@@ -64,15 +64,7 @@ def movies_list_kb(movies, page=0, per_page=2):
         navigation.append(InlineKeyboardButton(text="Keyingi ➡️", callback_data="movies_page_next"))
     if navigation:
         kb.append(navigation)
-    # Orqaga tugmasi -- IMPORTANT: single close bracket for the list
-    # The pattern should be: kb.append([InlineKeyboardButton(...)]) 
-    # NOT kb.append([InlineKeyboardButton(...)])])
-    # Fix: remove one trailing ]
     btn = InlineKeyboardButton(text="◀️ Orqaga", callback_data="panel")
-    # Close the list: one ] for the outer list, one for the button list
-    # Actually the correct AIogram pattern is: kb.append([button])
-    # So: kb.append([InlineKeyboardButton(...)])
-    # Let me just use the exact working pattern
     kb.append([InlineKeyboardButton(text="◀️ Orqaga", callback_data="panel")])
     return InlineKeyboardMarkup(inline_keyboard=kb)
 
