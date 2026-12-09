@@ -19,7 +19,7 @@ panel_kb = ReplyKeyboardMarkup(
         [KeyboardButton(text="🎁 Referral"), KeyboardButton(text="📝 Log")],
         [KeyboardButton(text="💾 Eksport"), KeyboardButton(text="⏰ Reja")],
         [KeyboardButton(text="🛡 Moderatsiya"), KeyboardButton(text="📊 Grafik")],
-        [KeyboardButton(text="📥 Import"),KeyboardButton(text="🧠 Viktorina")],
+        [KeyboardButton(text="📥 Import")],
         [KeyboardButton(text="◀️ Orqaga")],
     ],
 )
