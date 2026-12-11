@@ -4,24 +4,21 @@ Admin: premium video qo'shish/o'chirish
 User: premium videolarni ko'rish (faqat premium foydalanuvchilar)
 """
 import html
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from aiogram import Router, F, Bot
 from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import (
-    Message, CallbackQuery, 
+    Message, CallbackQuery,
     InlineKeyboardMarkup, InlineKeyboardButton
 )
 from sqlalchemy import select, desc
-
 from app.database.engine import async_session
 from app.database.models import Movie, User
-from app.database import repository as repo
 from app.utils.keyboards import panel_kb, panel_button_kb
 from app.utils.helpers import is_admin, send_movie_by_id
 
 router = Router()
-
 
 # ============ ADMIN: PREMIUM VIDEO MENU ============
 
@@ -57,12 +54,12 @@ async def premium_movies_menu(call: CallbackQuery):
     )
     await call.answer()
 
-
 @router.callback_query(F.data == "prem_movie_add")
 async def prem_movie_add_start(call: CallbackQuery, state: FSMContext):
     """Admin: Mavjud kinoni premium qilish"""
     if not await is_admin(call.from_user.id):
         return
+    
     await state.set_state("prem_add_id")
     await call.message.answer(
         "💎 <b>Premium qilish uchun kino ID sini kiriting:</b>\n\n"
@@ -76,12 +73,12 @@ async def prem_movie_add_start(call: CallbackQuery, state: FSMContext):
     )
     await call.answer()
 
-
 @router.callback_query(F.data == "prem_new_upload")
 async def prem_new_upload(call: CallbackQuery, state: FSMContext):
     """Admin: Yangi premium video yuklash"""
     if not await is_admin(call.from_user.id):
         return
+    
     await state.set_state("MovieState.new_id")
     await state.update_data(is_premium_upload=True)
     await call.message.answer(
@@ -91,16 +88,12 @@ async def prem_new_upload(call: CallbackQuery, state: FSMContext):
     )
     await call.answer()
 
-
-# Yangi kino yuklash jarayoni (movies.py bilan bir xil, lekin is_premium=True)
-# Bu yerda movies.py daki new_movie_finish funksiyasini kengaytiramiz
-
-
 @router.callback_query(F.data == "prem_movie_remove")
 async def prem_movie_remove_start(call: CallbackQuery, state: FSMContext):
     """Admin: Premium statusini olib tashlash (o'chirmasdan)"""
     if not await is_admin(call.from_user.id):
         return
+    
     await state.set_state("prem_remove_id")
     await call.message.answer(
         "🗑 <b>Premium statusini olib tashlash uchun kino ID sini kiriting:</b>",
@@ -108,13 +101,14 @@ async def prem_movie_remove_start(call: CallbackQuery, state: FSMContext):
     )
     await call.answer()
 
-
 @router.message(lambda m: m.text and m.text.strip().isdigit(), StateFilter("prem_remove_id"))
 async def prem_movie_remove_finish(message: Message, state: FSMContext):
     """Admin: Premium statusini olib tashlash"""
     if not await is_admin(message.from_user.id):
         return
+    
     movie_id = int(message.text.strip())
+    
     async with async_session() as db:
         movie = await db.get(Movie, movie_id)
         if not movie:
@@ -132,7 +126,6 @@ async def prem_movie_remove_finish(message: Message, state: FSMContext):
         reply_markup=panel_kb,
     )
 
-
 # ============ USER: PREMIUM VIDEO KO'RISH ============
 
 @router.callback_query(F.data == "user_premium")
@@ -140,7 +133,11 @@ async def user_premium_menu(call: CallbackQuery):
     """User: Premium videolar ro'yxati"""
     async with async_session() as db:
         user = await db.get(User, call.from_user.id)
-        is_premium_user = user and user.is_premium_bot and user.premium_until and user.premium_until > datetime.utcnow()
+        is_premium_user = (
+            user and user.is_premium_bot and 
+            user.premium_until and 
+            user.premium_until > datetime.now(timezone.utc)
+        )
         
         result = await db.execute(
             select(Movie).where(Movie.is_premium == True).order_by(desc(Movie.created_at)).limit(20)
@@ -202,29 +199,27 @@ async def user_premium_menu(call: CallbackQuery):
     
     await call.answer()
 
-
 @router.callback_query(F.data.startswith("prem_locked|"))
 async def prem_locked_info(call: CallbackQuery):
     """User: Premium video bloklangan"""
     movie_id = int(call.data.split("|")[1])
+    
     async with async_session() as db:
         movie = await db.get(Movie, movie_id)
-    
-    if not movie:
-        await call.answer("❌ Kino topilmadi", show_alert=True)
-        return
+        if not movie:
+            await call.answer("❌ Kino topilmadi", show_alert=True)
+            return
     
     await call.message.answer(
         f"🔒 <b>{html.escape(movie.title)}</b>\n\n"
         f"Bu video faqat <b>Premium</b> foydalanuvchilar uchun.\n\n"
-        f"💎 Premium obuna orqali b Videolarni tomosha qiling!",
+        f"💎 Premium obuna orqali barcha Videolarni tomosha qiling!",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="💎 Premium olish", callback_data="buy_premium")],
             [InlineKeyboardButton(text="❌ Yopish", callback_data="yopish")],
         ])
     )
     await call.answer()
-
 
 @router.callback_query(F.data == "buy_premium")
 async def buy_premium(call: CallbackQuery):
@@ -247,7 +242,6 @@ async def buy_premium(call: CallbackQuery):
     )
     await call.answer()
 
-
 # ============ ADMIN: MAVJUD KINONI PREMIUM QILISH ============
 
 @router.message(lambda m: m.text and m.text.strip().isdigit(), StateFilter("prem_add_id"))
@@ -255,11 +249,13 @@ async def prem_add_id_finish(message: Message, state: FSMContext):
     """Admin: Kino ID kiritildi, premium qilish"""
     if not await is_admin(message.from_user.id):
         return
+    
     if not message.text or not message.text.strip().isdigit():
         await message.answer("❌ Faqat raqamli ID kiriting.")
         return
     
     movie_id = int(message.text.strip())
+    
     async with async_session() as db:
         movie = await db.get(Movie, movie_id)
         if not movie:
@@ -269,7 +265,7 @@ async def prem_add_id_finish(message: Message, state: FSMContext):
         
         # 30 kun premium
         movie.is_premium = True
-        movie.premium_until = datetime.utcnow() + timedelta(days=30)
+        movie.premium_until = datetime.now(timezone.utc) + timedelta(days=30)
         await db.commit()
     
     await state.clear()

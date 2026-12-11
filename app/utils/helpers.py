@@ -203,7 +203,7 @@ async def send_movie_by_id(bot: Bot, chat_id: int, movie_id: int):
             user = await db.get(DbUser, chat_id)
             is_premium_user = (
                 user and user.is_premium_bot and 
-                user.premium_until and user.premium_until > datetime.utcnow()
+                user.premium_until > datetime.now(timezone.utc)
             )
             
             if not is_premium_user:
@@ -211,7 +211,7 @@ async def send_movie_by_id(bot: Bot, chat_id: int, movie_id: int):
                     chat_id,
                     f"💎 <b>{html.escape(movie.title)}</b>\n\n"
                     f"🔒 Bu video faqat <b>Premium</b> foydalanuvchilar uchun.\n\n"
-                    f"💎 Premium obuna orqali b Videolarni tomosha qiling!",
+                    f"💎 Premium obuna orqali  Videolarni tomosha qiling!",
                     reply_markup=InlineKeyboardMarkup(inline_keyboard=[
                         [InlineKeyboardButton(text="💎 Premium olish", callback_data="buy_premium")]
                     ])

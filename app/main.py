@@ -25,7 +25,7 @@ from app.handlers import (
     admin_top, admin_log, admin_scheduled, admin_referral,
     admin_ads, admin_premium,
     # Admin ilg'or (5-bosqich)
-    admin_stats_chart, admin_2fa, admin_import, admin_import_file, channel_import,
+    admin_stats_chart, admin_2fa, admin_import, channel_import,
     admin_premium_movies,
     # User kengaytmalari (4-bosqich)
     user_search, user_favorites, user_history, user_rating,
@@ -35,7 +35,6 @@ from app.handlers import (
 )
 
 logging.basicConfig(level=logging.INFO)
-
 
 async def main():
     """Botni ishga tushirish"""
@@ -48,18 +47,11 @@ async def main():
     dp = Dispatcher(storage=DatabaseStorage())
     
     # ============ MIDDLEWARES ============
-    # Anti-flood (eng birinchi — spamdan himoya)
     dp.message.middleware(AntiFloodMiddleware())
-    
-    # Majburiy obuna
     dp.message.middleware(SubscriptionMiddleware())
     dp.callback_query.middleware(SubscriptionMiddleware())
-    
-    # Admin log
     dp.message.middleware(AdminLogMiddleware())
     dp.callback_query.middleware(AdminLogMiddleware())
-    
-    # Reklama
     dp.message.middleware(AdsMiddleware(every_n_messages=settings.ADS_EVERY_N_MESSAGES))
     
     # ============ ROUTERS ============
@@ -89,8 +81,7 @@ async def main():
     dp.include_router(admin_stats_chart.router)
     dp.include_router(admin_import.router)
     dp.include_router(admin_premium_movies.router)
-    dp.include_router(import_router)
-    dp.include_router(channel_import.router)
+    dp.include_router(channel_import.router)  # ✅ Tuzatildi: import_router o'rniga
     
     # User kengaytmalari
     dp.include_router(user_search.router)
@@ -108,10 +99,10 @@ async def main():
     # Inline (oxirida)
     dp.include_router(user_inline.router)
     
-    # Start (eng oxirida — raqamli kodlarni ushlashi uchun)
+    # Start (eng oxirida)
     dp.include_router(start.router)
     
-    # Webhookni o'chirish (polling rejimi uchun)
+    # Webhookni o'chirish
     await bot.delete_webhook(drop_pending_updates=True)
     
     print("🚀 Bot ishga tushdi!")
@@ -121,7 +112,6 @@ async def main():
     print(f"🎁 Kunlik mukofot: {settings.DAILY_REWARD_COINS} tanga")
     
     await dp.start_polling(bot)
-
 
 if __name__ == "__main__":
     asyncio.run(main())

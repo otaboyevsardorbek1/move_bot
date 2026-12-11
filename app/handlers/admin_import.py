@@ -3,12 +3,10 @@ Move Bot — JSON import
 Boshqa botdan kino bazasini import qilish
 """
 import json
-
 from aiogram import Router, F
 from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
-
 from app.database.engine import async_session
 from app.database import repository as repo
 from app.utils.helpers import is_admin
@@ -16,12 +14,12 @@ from app.utils.states import ImportState
 
 router = Router()
 
-
 @router.callback_query(F.data == "admin_import")
 async def import_start(call, state: FSMContext):
     """Import boshlash"""
     if not await is_admin(call.from_user.id):
         return
+    
     await state.set_state(ImportState.waiting_file)
     await call.message.answer(
         "📥 <b>Import boshlandi:</b>\n\n"
@@ -39,10 +37,19 @@ async def import_start(call, state: FSMContext):
         '    "video_file_id": "...",\n'
         '    "description": "..."\n'
         "  }]\n"
-        "}]</code>"
+        "}]</code>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="❌ Bekor qilish", callback_data="import_cancel")]
+        ])
     )
     await call.answer()
 
+@router.callback_query(F.data == "import_cancel")
+async def import_cancel(call: CallbackQuery, state: FSMContext):
+    """Importni bekor qilish"""
+    await state.clear()
+    await call.message.answer("❌ Import bekor qilindi.")
+    await call.answer()
 
 @router.message(StateFilter(ImportState.waiting_file), F.document)
 async def process_import(message: Message, state: FSMContext):
@@ -54,7 +61,7 @@ async def process_import(message: Message, state: FSMContext):
         await message.answer("❌ Faqat <b>.json</b> formatidagi fayllar qabul qilinadi.")
         return
     
-    await message.answer("⏳ <b>Fayl o'qilmoqda va bazaga joylanmoqda...</b>")
+    status_msg = await message.answer("⏳ <b>Fayl o'qilmoqda va bazaga joylanmoqda...</b>\n<i>Iltimos, kuting...</i>")
     
     try:
         file_info = await message.bot.get_file(message.document.file_id)
@@ -63,7 +70,7 @@ async def process_import(message: Message, state: FSMContext):
         
         if not isinstance(data, list):
             await state.clear()
-            await message.answer("❌ JSON formati noto'g'ri. Array bo'lishi kerak.")
+            await status_msg.edit_text("❌ JSON formati noto'g'ri. Array bo'lishi kerak.")
             return
         
         imported_count = 0
@@ -105,15 +112,16 @@ async def process_import(message: Message, state: FSMContext):
                 imported_count += 1
         
         await state.clear()
-        await message.answer(
+        await status_msg.edit_text(
             f"✅ <b>Muvaffaqiyatli import qilindi!</b>\n\n"
             f"🎬 Kinolar: <b>{imported_count}</b> ta\n"
             f"🎞️ Qismlar: <b>{parts_count}</b> ta\n"
             f"⏭️ O'tkazib yuborildi: <b>{skipped_count}</b> ta"
         )
+    
     except json.JSONDecodeError:
         await state.clear()
-        await message.answer("❌ JSON faylni o'qib bo'lmadi. Formatni tekshiring.")
+        await status_msg.edit_text("❌ JSON faylni o'qib bo'lmadi. Formatni tekshiring.")
     except Exception as e:
         await state.clear()
-        await message.answer(f"❌ <b>Xatolik yuz berdi:</b>\n<code>{str(e)[:500]}</code>")
+        await status_msg.edit_text(f"❌ <b>Xatolik yuz berdi:</b>\n<code>{str(e)[:500]}</code>")

@@ -14,6 +14,7 @@ from app.database.models import Movie, MoviePart
 from app.utils.keyboards import panel_kb, panel_button_kb
 from app.utils.states import MovieState
 from app.utils.helpers import is_admin, get_setting, clean_username
+from app.database.crud.movies import update_movie
 
 router = Router()
 
@@ -423,7 +424,7 @@ async def edit_field_text(message: Message, state: FSMContext):
         return
     
     async with async_session() as db:
-        ok = await repo.update_movie(db, movie_id, **{field_map[field]: value})
+        ok = await update_movie(db, movie_id, **{field_map[field]: value})
         if ok:
             await repo.log_admin_action(
                 db, message.from_user.id, "edit_movie",

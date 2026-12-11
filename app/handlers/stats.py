@@ -2,11 +2,10 @@
 Move Bot — Statistika (kun/hafta/oy)
 """
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery, InlineKeyboardMarkup, InlineKeyboardButton
 from sqlalchemy import select, func
-
+from zoneinfo import ZoneInfo
 from app.database.engine import async_session
 from app.database.models import User
 from app.utils.helpers import is_admin
@@ -46,14 +45,18 @@ async def count_between(start: datetime, end: datetime):
         return q.scalar() or 0
 
 
-def month_start(dt: datetime, offset: int = 0):
-    y = dt.year
-    m = dt.month - offset
-    while m <= 0:
-        m += 12
-        y -= 1
-    return datetime(y, m, 1)
 
+def month_start(dt: datetime, offset: int = 0) -> datetime:
+    """
+    Berilgan sanadan offset (siljish) hisobiga oyning birinchi kunini qaytaradi.
+    offset=0: joriy oy, offset=-1: o'tgan oy, offset=1: keyingi oy
+    """
+    # Yil va oylarni to'g'ri hisoblash (12 dan oshib ketish yoki 1 dan tushib ketishning oldini oladi)
+    total_months = dt.year * 12 + (dt.month - 1) + offset
+    target_year = total_months // 12
+    target_month = (total_months % 12) + 1
+    
+    return datetime(target_year, target_month, 1)
 
 @router.message(F.text == "📊 Statistika")
 async def stats_message(message: Message):
